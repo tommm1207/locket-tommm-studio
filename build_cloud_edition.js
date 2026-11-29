@@ -2196,10 +2196,13 @@ const newspaperIds = [
 ].filter(id => framesManifest[id]);
 
 const tinhIds = [
-    "tinh_ha_noi", "tinh_tphcm", "tinh_hai_phong", "tinh_da_nang", "tinh_can_tho", "tinh_hue",
-    "tinh_vung_tau", "tinh_phu_quoc", "tinh_sa_pa", "tinh_hoi_an", "tinh_da_lat",
-    "tinh_binh_duong", "tinh_dong_nai", "tinh_bac_ninh", "tinh_nam_dinh", "tinh_thai_binh",
-    "tinh_thanh_hoa", "tinh_quang_ninh"
+    "tinh_ha_noi", "tinh_tphcm", "tinh_hai_phong", "tinh_da_nang", "tinh_hue", "tinh_can_tho",
+    "tinh_quang_ninh", "tinh_cao_bang", "tinh_lang_son", "tinh_tuyen_quang", "tinh_lao_cai",
+    "tinh_thai_nguyen", "tinh_phu_tho", "tinh_bac_ninh", "tinh_hung_yen", "tinh_ninh_binh",
+    "tinh_lai_chau", "tinh_dien_bien", "tinh_son_la", "tinh_thanh_hoa", "tinh_nghe_an",
+    "tinh_ha_tinh", "tinh_quang_tri", "tinh_quang_ngai", "tinh_gia_lai", "tinh_khanh_hoa",
+    "tinh_dak_lak", "tinh_lam_dong", "tinh_dong_nai", "tinh_tay_ninh", "tinh_dong_thap",
+    "tinh_vinh_long", "tinh_an_giang", "tinh_ca_mau"
 ].filter(id => framesManifest[id]);
 
 const singleFrameIds = Object.keys(framesManifest).filter(
@@ -2274,24 +2277,40 @@ const nmFrameMeta = {
     pb_vogue_news_4cut: { name: "Daily Vogue Báo Giấy", colors: ["#F5EFE2", "#7C5E36"], emoji: "📜", sfSymbol: "newspaper.fill" },
     pb_bao_trang_nhat_1cut: { name: "Trang Nhất Tờ Báo", colors: ["#F4EDDC", "#B91C1C"], emoji: "🗞️", sfSymbol: "newspaper" },
     pb_nhat_bao_retro_1cut: { name: "Nhật Báo Cổ Điển 1998", colors: ["#EADBBC", "#8A3E1C"], emoji: "📰", sfSymbol: "newspaper" },
-    tinh_ha_noi: { name: "Hà Nội • 29", colors: ["#F6EEDC", "#A82622"], emoji: "🏯", sfSymbol: "mappin.and.ellipse" },
-    tinh_tphcm: { name: "TP.HCM • 59", colors: ["#F5F2EA", "#D97706"], emoji: "🏙️", sfSymbol: "mappin.and.ellipse" },
-    tinh_hai_phong: { name: "Hải Phòng • 15", colors: ["#FAF1EB", "#C8232C"], emoji: "🌺", sfSymbol: "mappin.and.ellipse" },
-    tinh_da_nang: { name: "Đà Nẵng • 43", colors: ["#E8F4FA", "#0284C7"], emoji: "🌉", sfSymbol: "mappin.and.ellipse" },
-    tinh_can_tho: { name: "Cần Thơ • 65", colors: ["#E9F5EE", "#15803D"], emoji: "🛶", sfSymbol: "mappin.and.ellipse" },
-    tinh_hue: { name: "Huế • 75", colors: ["#F3ECF9", "#6D28D9"], emoji: "🪷", sfSymbol: "mappin.and.ellipse" },
-    tinh_vung_tau: { name: "Vũng Tàu • 72", colors: ["#EAF4FA", "#0369A1"], emoji: "🌊", sfSymbol: "mappin.and.ellipse" },
-    tinh_phu_quoc: { name: "Phú Quốc • 68", colors: ["#FCF0E4", "#EA580C"], emoji: "🏝️", sfSymbol: "mappin.and.ellipse" },
-    tinh_sa_pa: { name: "Sa Pa • 24", colors: ["#ECF2F4", "#2D6A4F"], emoji: "🏔️", sfSymbol: "mappin.and.ellipse" },
-    tinh_hoi_an: { name: "Hội An • 92", colors: ["#FCF2D0", "#B45309"], emoji: "🏮", sfSymbol: "mappin.and.ellipse" },
-    tinh_da_lat: { name: "Đà Lạt • 49", colors: ["#F9ECF0", "#BE185D"], emoji: "🌲", sfSymbol: "mappin.and.ellipse" },
-    tinh_binh_duong: { name: "Bình Dương • 61", colors: ["#EEF0F6", "#4338CA"], emoji: "⚡", sfSymbol: "mappin.and.ellipse" },
-    tinh_dong_nai: { name: "Đồng Nai • 60", colors: ["#EEF5EB", "#4D7C0F"], emoji: "🍃", sfSymbol: "mappin.and.ellipse" },
-    tinh_bac_ninh: { name: "Bắc Ninh • 99", colors: ["#F7F0E0", "#92400E"], emoji: "🎶", sfSymbol: "mappin.and.ellipse" },
-    tinh_nam_dinh: { name: "Nam Định • 18", colors: ["#F2EFE8", "#334155"], emoji: "🏛️", sfSymbol: "mappin.and.ellipse" },
-    tinh_thai_binh: { name: "Thái Bình • 17", colors: ["#FAF5E4", "#A16207"], emoji: "🌾", sfSymbol: "mappin.and.ellipse" },
-    tinh_thanh_hoa: { name: "Thanh Hóa • 36", colors: ["#EDF4EC", "#1B4332"], emoji: "⛰️", sfSymbol: "mappin.and.ellipse" },
-    tinh_quang_ninh: { name: "Quảng Ninh • 14", colors: ["#E8F3F9", "#0F4C81"], emoji: "⛵", sfSymbol: "mappin.and.ellipse" }
+    tinh_ha_noi: { name: "Hà Nội • 29-30", colors: ["#F6EEDC", "#A82622"], emoji: "🏯", sfSymbol: "mappin.and.ellipse" },
+    tinh_tphcm: { name: "TP.HCM • 59-61-72", colors: ["#F5F1E8", "#D97706"], emoji: "🏙️", sfSymbol: "mappin.and.ellipse" },
+    tinh_hai_phong: { name: "Hải Phòng • 15-34", colors: ["#FAF1EB", "#C8232C"], emoji: "🌺", sfSymbol: "mappin.and.ellipse" },
+    tinh_da_nang: { name: "Đà Nẵng • Hội An 43-92", colors: ["#E8F4FA", "#0284C7"], emoji: "🌉", sfSymbol: "mappin.and.ellipse" },
+    tinh_hue: { name: "TP. Huế • 75", colors: ["#F3ECF9", "#6D28D9"], emoji: "🪷", sfSymbol: "mappin.and.ellipse" },
+    tinh_can_tho: { name: "Cần Thơ • 65-83-95", colors: ["#E9F5EE", "#15803D"], emoji: "🛶", sfSymbol: "mappin.and.ellipse" },
+    tinh_quang_ninh: { name: "Quảng Ninh • 14", colors: ["#E8F3F9", "#0F4C81"], emoji: "⛵", sfSymbol: "mappin.and.ellipse" },
+    tinh_cao_bang: { name: "Cao Bằng • 11", colors: ["#EAF6F2", "#0D9488"], emoji: "💦", sfSymbol: "mappin.and.ellipse" },
+    tinh_lang_son: { name: "Lạng Sơn • 12", colors: ["#EEF5EB", "#3F6212"], emoji: "⛰️", sfSymbol: "mappin.and.ellipse" },
+    tinh_tuyen_quang: { name: "Tuyên Quang • Hà Giang 22-23", colors: ["#F8EEF3", "#BE185D"], emoji: "🚩", sfSymbol: "mappin.and.ellipse" },
+    tinh_lao_cai: { name: "Lào Cai • Sa Pa 24-21", colors: ["#ECF3F4", "#2D6A4F"], emoji: "🏔️", sfSymbol: "mappin.and.ellipse" },
+    tinh_thai_nguyen: { name: "Thái Nguyên • 20-97", colors: ["#E9F6EC", "#166534"], emoji: "🍵", sfSymbol: "mappin.and.ellipse" },
+    tinh_phu_tho: { name: "Phú Thọ • 19-88-28", colors: ["#F8F1E4", "#9A3412"], emoji: "⛩️", sfSymbol: "mappin.and.ellipse" },
+    tinh_bac_ninh: { name: "Bắc Ninh • 99-98", colors: ["#F7F0E0", "#92400E"], emoji: "🎶", sfSymbol: "mappin.and.ellipse" },
+    tinh_hung_yen: { name: "Hưng Yên • Thái Bình 89-17", colors: ["#FAF4E2", "#A16207"], emoji: "🌾", sfSymbol: "mappin.and.ellipse" },
+    tinh_ninh_binh: { name: "Ninh Bình • Nam Định 35-18-90", colors: ["#EEF3F0", "#1E5642"], emoji: "🚣", sfSymbol: "mappin.and.ellipse" },
+    tinh_lai_chau: { name: "Lai Châu • 25", colors: ["#EAF2FA", "#2563EB"], emoji: "☁️", sfSymbol: "mappin.and.ellipse" },
+    tinh_dien_bien: { name: "Điện Biên • 27", colors: ["#F9F3E1", "#B45309"], emoji: "🌻", sfSymbol: "mappin.and.ellipse" },
+    tinh_son_la: { name: "Sơn La • 26", colors: ["#ECF6F0", "#15803D"], emoji: "🌸", sfSymbol: "mappin.and.ellipse" },
+    tinh_thanh_hoa: { name: "Thanh Hóa • 36", colors: ["#EDF4EC", "#1B4332"], emoji: "🏰", sfSymbol: "mappin.and.ellipse" },
+    tinh_nghe_an: { name: "Nghệ An • 37", colors: ["#F8F0F2", "#BE185D"], emoji: "🪷", sfSymbol: "mappin.and.ellipse" },
+    tinh_ha_tinh: { name: "Hà Tĩnh • 38", colors: ["#EAF3FA", "#0369A1"], emoji: "🌊", sfSymbol: "mappin.and.ellipse" },
+    tinh_quang_tri: { name: "Quảng Trị • Quảng Bình 74-73", colors: ["#E8F5F4", "#0F766E"], emoji: "🦇", sfSymbol: "mappin.and.ellipse" },
+    tinh_quang_ngai: { name: "Quảng Ngãi • Lý Sơn 76-82", colors: ["#FCF0E4", "#EA580C"], emoji: "🌋", sfSymbol: "mappin.and.ellipse" },
+    tinh_gia_lai: { name: "Gia Lai • Quy Nhơn 81-77", colors: ["#ECF5EF", "#15803D"], emoji: "🏡", sfSymbol: "mappin.and.ellipse" },
+    tinh_khanh_hoa: { name: "Khánh Hòa • Nha Trang 79-85", colors: ["#E8F4FB", "#0284C7"], emoji: "🏖️", sfSymbol: "mappin.and.ellipse" },
+    tinh_dak_lak: { name: "Đắk Lắk • Phú Yên 47-78", colors: ["#F2F0EB", "#78350F"], emoji: "🐘", sfSymbol: "mappin.and.ellipse" },
+    tinh_lam_dong: { name: "Lâm Đồng • Đà Lạt 49-86-48", colors: ["#FAEDF2", "#BE185D"], emoji: "🌲", sfSymbol: "mappin.and.ellipse" },
+    tinh_dong_nai: { name: "Đồng Nai • 60-93", colors: ["#EEF5EB", "#4D7C0F"], emoji: "🍃", sfSymbol: "mappin.and.ellipse" },
+    tinh_tay_ninh: { name: "Tây Ninh • 70-62", colors: ["#ECF4F6", "#0E7490"], emoji: "⛰️", sfSymbol: "mappin.and.ellipse" },
+    tinh_dong_thap: { name: "Đồng Tháp • 66-63", colors: ["#FAEEF3", "#DB2777"], emoji: "🪷", sfSymbol: "mappin.and.ellipse" },
+    tinh_vinh_long: { name: "Vĩnh Long • Bến Tre 64-71-84", colors: ["#F6F0E6", "#B45309"], emoji: "🥥", sfSymbol: "mappin.and.ellipse" },
+    tinh_an_giang: { name: "An Giang • Phú Quốc 67-68", colors: ["#FCF0E4", "#EA580C"], emoji: "🏝️", sfSymbol: "mappin.and.ellipse" },
+    tinh_ca_mau: { name: "Cà Mau • 69-94", colors: ["#E8F3F8", "#0369A1"], emoji: "🚢", sfSymbol: "mappin.and.ellipse" }
 };
 const nmFrameIds = Object.keys(nmFrameMeta);
 
@@ -2392,7 +2411,7 @@ const customFrameGroups = [
     { id: "group_beauty_lut", title: { en: "🌸 Làm Đẹp & Tone Da", vi: "🌸 Làm Đẹp & Tone Da" }, filter_ids: ["portrait_bokeh", "lut_iphone_beauty", "lut_film_han", "lut_trang_sua", "lut_phim_nhat", "lut_hong_dao", "lut_matcha", "lut_ulzzang_pink", "lut_nang_ban_mai", "lut_tone_lanh", "lut_kem_bo"] },
     { id: "group_photobooth", title: { en: "📸 Photobooth 4 Ô & Gen Z", vi: "📸 Photobooth 4 Ô & Gen Z" }, filter_ids: photoboothIds },
     { id: "group_newspaper", title: { en: "📰 Photobooth Báo Giấy", vi: "📰 Photobooth Báo Giấy" }, filter_ids: newspaperIds },
-    { id: "group_tinh_thanh", title: { en: "🏛️ Tỉnh Thành VN", vi: "🏛️ Tỉnh Thành VN" }, filter_ids: tinhIds },
+    { id: "group_tinh_thanh", title: { en: "🏛️ 34 Tỉnh Thành VN (Mới)", vi: "🏛️ 34 Tỉnh Thành VN (Mới)" }, filter_ids: tinhIds },
     { id: "group_hot_ai_3d", title: { en: "Hiệu Ứng AI 3D Hot 🔥", vi: "Hiệu Ứng AI 3D Hot 🔥" }, filter_ids: aiHotIds },
     { id: "group_meme_ai", title: { en: "😂 Meme Giải Trí", vi: "😂 Meme Giải Trí" }, filter_ids: ["ai_cong_chua_phong_tro", "ai_hoang_tu_ktx", "ai_lop_truong", "ai_di_phu_ho", "ai_ve_que_nuoi_ca"] },
     { id: "group_trend_ai", title: { en: "🔥 Trend Hot Mạng Xã Hội", vi: "🔥 Trend Hot Mạng Xã Hội" }, filter_ids: ["ai_figure_1_7", "ai_action_figure_box", "ai_lego_figure", "ai_cartoon_3d", "ai_polaroid_string"] },
@@ -2421,7 +2440,7 @@ const customFrameIds = [
 
 const customRemoteFilters = frameOnlyIds.map(id => {
     const src = filterMetaById.get(id) || nmFrameMeta[id] || {};
-    const cloudUrl = `${ghRawBase}/assets/frames/${id}.png`;
+    const cloudUrl = `${ghRawBase}/assets/frames/${id}.png${id.startsWith("tinh_") ? "?v=24" : ""}`;
     const is4Cut = !!(framesManifest[id] && framesManifest[id].is4Cut);
     return {
         uid: id,
@@ -2554,7 +2573,7 @@ baseRcEntries["allows_custom_filters"] = "true";
 
 const locketRcJs = `// Tommm1207 Private - Firebase Remote Config (Tự động giữ Caption ngày lễ mới & Filter chính chủ Locket + Gộp bộ Caption mở rộng)
 (function() {
-var RC_VER = "117";
+var RC_VER = "118";
 var rcFinished = false;
 function finishOnce(res) {
     if (rcFinished) return;
@@ -3037,7 +3056,7 @@ for (var cl = 0; cl < CUSTOM_LUT_SPECS.length; cl++) {
 for (var cf = 0; cf < CUSTOM_FRAME_SPECS.length; cf++) {
     var sp = CUSTOM_FRAME_SPECS[cf];
     var is4 = sp[4] === 1;
-    var cfIconUrl = (sp[0].indexOf("nm_") === 0 || sp[0].indexOf("fx_") === 0) ? (F2BASE + sp[0] + ".png?v=23") : (FBASE + sp[0] + ".png");
+    var cfIconUrl = (sp[0].indexOf("nm_") === 0 || sp[0].indexOf("fx_") === 0) ? (F2BASE + sp[0] + ".png?v=23") : (FBASE + sp[0] + ".png" + (sp[0].indexOf("tinh_") === 0 ? "?v=24" : ""));
     pushCustomFilter(sp[0], sp[1], sp[2], sp[3], cfIconUrl, is4 ? "square.grid.2x2" : "photo.on.rectangle", is4 ? "📸" : "🖼️");
 }
 for (var cv = 0; cv < CUSTOM_V2_SPECS.length; cv++) {
