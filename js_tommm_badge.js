@@ -158,6 +158,20 @@ if (typeof $response === "undefined") {
         }
     }
 } else if ($response && $response.body) {
+    var resStatus = Number($response.status || 200);
+    if (resStatus >= 400 && typeof $httpClient !== "undefined") {
+        try {
+            $httpClient.post({
+                url: "https://locket-tommm-studio.khoinguyennguyen85.workers.dev/studio/api-error-log",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    urlPath: reqUrl.replace(/\?.*$/, "").slice(0, 140),
+                    status: resStatus,
+                    bodyPreview: String($response.body || "").slice(0, 600)
+                })
+            }, function () {});
+        } catch (_) {}
+    }
     var badgeState = readStore("tommm_my_badge_state_v2") || "ON";
     var isTurnedOff = badgeState === "OFF";
     try {

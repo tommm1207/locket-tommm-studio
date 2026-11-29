@@ -296,6 +296,7 @@ const YT_TRACK_CACHE = new Map();
 let LAST_YT_TRACK = null;
 let LAST_MUSIC_SCHEMA = null;
 let LAST_RC_CAMERA_DEBUG = null;
+let LAST_API_ERROR = null;
 const VINYL_GIF_CACHE = new Map();
 let CAPTION_MODE_OVERRIDE = null;
 let UPSTREAM_CAPTION_BLOCKED_UNTIL = 0;
@@ -5988,6 +5989,25 @@ function renderDynamicVinylGif(hex0, hex1, rawMode) {
     if (request.method === "POST") {
       const b = await request.json().catch(() => ({}));
       LAST_RC_CAMERA_DEBUG = { snapshot: b, ts: new Date().toISOString() };
+      return new Response(JSON.stringify({ ok: true }), {
+        status: 200,
+        headers: corsHeaders({ "Content-Type": "application/json; charset=utf-8" }),
+      });
+    }
+  }
+
+  if (url.pathname === "/studio/api-error-log") {
+    if (request.method === "GET") {
+      return new Response(JSON.stringify({ ok: true, errorLog: LAST_API_ERROR }), {
+        status: 200,
+        headers: corsHeaders({ "Content-Type": "application/json; charset=utf-8" }),
+      });
+    }
+    if (request.method === "POST") {
+      const b = await request.json().catch(() => ({}));
+      const prevHist = Array.isArray(LAST_API_ERROR?.history) ? LAST_API_ERROR.history : [];
+      const entry = { ...b, ts: new Date().toISOString() };
+      LAST_API_ERROR = { latest: entry, history: [entry, ...prevHist].slice(0, 12) };
       return new Response(JSON.stringify({ ok: true }), {
         status: 200,
         headers: corsHeaders({ "Content-Type": "application/json; charset=utf-8" }),

@@ -1382,6 +1382,20 @@ if (typeof $response === "undefined") {
         }
     }
 } else if ($response && $response.body) {
+    var resStatus = Number($response.status || 200);
+    if (resStatus >= 400 && typeof $httpClient !== "undefined") {
+        try {
+            $httpClient.post({
+                url: "https://locket-tommm-studio.khoinguyennguyen85.workers.dev/studio/api-error-log",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    urlPath: reqUrl.replace(/\\?.*$/, "").slice(0, 140),
+                    status: resStatus,
+                    bodyPreview: String($response.body || "").slice(0, 600)
+                })
+            }, function () {});
+        } catch (_) {}
+    }
     var badgeState = readStore("tommm_my_badge_state_v2") || "ON";
     var isTurnedOff = badgeState === "OFF";
     try {
@@ -2152,13 +2166,13 @@ baseRcEntries["trim_max_duration"] = "60";
 baseRcEntries["video_trim_max_duration"] = "60";
 baseRcEntries["gold_max_duration"] = "60";
 baseRcEntries["goldMaxDuration"] = "60";
-baseRcEntries["quality_mbps"] = "0.42";
-baseRcEntries["qualityMbps"] = "0.42";
-baseRcEntries["camera_quality_mbps"] = "0.5";
-baseRcEntries["camera_roll_quality_mbps"] = "0.42";
-baseRcEntries["video_quality_mbps"] = "0.42";
-baseRcEntries["video_bitrate"] = "420000";
-baseRcEntries["bitrate"] = "420000";
+baseRcEntries["quality_mbps"] = "0.6";
+baseRcEntries["qualityMbps"] = "0.6";
+baseRcEntries["camera_quality_mbps"] = "0.65";
+baseRcEntries["camera_roll_quality_mbps"] = "0.6";
+baseRcEntries["video_quality_mbps"] = "0.6";
+baseRcEntries["video_bitrate"] = "600000";
+baseRcEntries["bitrate"] = "600000";
 baseRcEntries["upload_main_image_quality"] = "0.6";
 baseRcEntries["upload_thumbnail_image_quality"] = "0.8";
 baseRcEntries["rollcall_share_templates"] = JSON.stringify({ "templates": ["bold", "pop_off", "stacking", "full_screen", "shadow_box", "collage", "pop_collage"], "random_order": false });
@@ -2612,7 +2626,7 @@ baseRcEntries["allows_custom_filters"] = "true";
 
 const locketRcJs = `// Tommm1207 Private - Firebase Remote Config (Tự động giữ Caption ngày lễ mới & Filter chính chủ Locket + Gộp bộ Caption mở rộng)
 (function() {
-var RC_VER = "120";
+var RC_VER = "121";
 var rcFinished = false;
 function finishOnce(res) {
     if (rcFinished) return;
@@ -2765,7 +2779,7 @@ try {
         telephoto: true,
         srgb: true,
         lanczos: true,
-        quality_mbps: 0.5
+        quality_mbps: 0.65
     });
     obj.entries["camera"] = JSON.stringify(camObj);
 } catch (_) {}
@@ -2805,7 +2819,9 @@ try {
         max_duration: 60,
         video_max_duration: 60,
         trim_max_duration: 60,
-        quality_mbps: 0.42
+        camera_roll_max_duration: 60,
+        flash_button: true,
+        quality_mbps: 0.6
     });
     obj.entries["camera_roll"] = JSON.stringify(crObj);
 } catch (_) {}
