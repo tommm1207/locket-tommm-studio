@@ -3120,10 +3120,11 @@ async function runVisionChatPooled(env, messages, maxTokens = 256, temperature =
   return { text: null, source: null, err: lastErr };
 }
 
-async function runCfTextChatPooled(env, messages, maxTokens = 120, temperature = 0.75) {
+async function runCfTextChatPooled(env, messages, maxTokens = 120, temperature = 0.7) {
   return runVisionChatPooled(env, messages, maxTokens, temperature, [
-    "@cf/meta/llama-4-scout-17b-16e-instruct",
+    "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
     "@cf/mistralai/mistral-small-3.1-24b-instruct",
+    "@cf/meta/llama-4-scout-17b-16e-instruct",
   ]);
 }
 
@@ -3552,10 +3553,10 @@ function availableKeys(providerName, raw) {
   return fresh.length > 0 ? fresh : rotated;
 }
 
-// Gọi Gemini generateContent cho CAPTION (text, có kèm ảnh nếu có). Smart cascade: gemini-4-hydrogen -> 3.5-flash-lite -> 3.1-flash-lite -> flash-lite-latest.
-async function geminiGenerateCaption(env, systemPrompt, userText, imgBytes, imgMime, key, maxTokens = 120, rawMode = false, temperature = 0.8) {
+// Gọi Gemini generateContent cho CAPTION (text, có kèm ảnh nếu có). Smart cascade: gemini-2.5-flash-lite -> gemini-2.5-flash -> gemini-flash-lite-latest.
+async function geminiGenerateCaption(env, systemPrompt, userText, imgBytes, imgMime, key, maxTokens = 120, rawMode = false, temperature = 0.7) {
   if (!key) return { text: null, model: null, err: "no_gemini_key" };
-  const defaultModels = ["gemini-4-hydrogen", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-flash-lite-latest"];
+  const defaultModels = ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-flash-lite-latest"];
   const envModel = env && env.GEMINI_TEXT_MODEL ? String(env.GEMINI_TEXT_MODEL).trim() : "";
   const models = envModel ? [envModel, ...defaultModels.filter((m) => m !== envModel)] : defaultModels;
 
@@ -4604,24 +4605,33 @@ async function generateCaptionWithVision(env, captionType, imgBytes, sourceUrl, 
     const lines = txt.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
     let pick = isQuote
       ? lines[0] || ""
-      : lines.find((l) => /tin nóng|khẩn cấp|trực tiếp|nóng 24h|breaking/i.test(l)) || lines[lines.length - 1] || "";
+      : lines.find((l) => /^(?:["'*-\s]*)(?:tin nóng|khẩn cấp|trực tiếp|nóng 24h|chấn động|báo động)/i.test(l)) || lines[lines.length - 1] || "";
     pick = pick
-      .replace(/^\s*(?:[-*]|\*\*|tiêu đề\s*:|headline\s*:)\s*/i, "")
+      .replace(/^\s*(?:[-*]|\*\*|tiêu đề\s*:|headline\s*:|lnn(?:\s*live)?\s*:)\s*/i, "")
       .replace(/^["'“”*]+|["'“”*]+$/g, "")
+      .replace(/\s+/g, " ")
       .trim();
-    if (!pick || isCaptionRefusal(pick) || /[\u4e00-\u9fff]/.test(pick)) return "";
-    if (!isQuote) pick = pick.toUpperCase();
+    if (!pick || isCaptionRefusal(pick) || /[\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af]/.test(pick)) return "";
+    if (!isQuote) {
+      pick = pick.replace(/^(TIN NÓNG|KHẨN CẤP|TRỰC TIẾP|NÓNG 24H)\s*:\s*(TIN NÓNG|KHẨN CẤP|TRỰC TIẾP|NÓNG 24H)\s*:\s*/i, "$1: ");
+      if (!/^(?:TIN NÓNG|KHẨN CẤP|TRỰC TIẾP|NÓNG 24H|CHẤN ĐỘNG|BÁO ĐỘNG)\s*:/i.test(pick)) {
+        pick = "TIN NÓNG: " + pick;
+      }
+      pick = pick.toLocaleUpperCase("vi-VN");
+    }
+    const wordCount = pick.split(/\s+/).filter(Boolean).length;
+    if (wordCount < 4 || wordCount > 20) return "";
     return pick.slice(0, 110);
   };
 
   const systemPrompt = isQuote
-    ? "Bạn là người viết caption tiếng Việt tinh tế, tự nhiên 100% đúng ngữ pháp. Dựa vào bức ảnh, viết ĐÚNG 1 câu ngắn gọn (6-14 từ), có cảm xúc và sát nội dung ảnh. Không ngoặc kép, không giải thích, không pha chữ Hán."
-    : "Bạn là biên tập viên bản tin LNN LIVE của Locket, viết tiêu đề tin nóng tiếng Việt cực tự nhiên, duyên dáng, hài hước kiểu Gen Z (tuyệt đối đúng ngữ pháp tiếng Việt, không dịch cứng, không ghép từ vô nghĩa, không pha chữ Hán). Nhìn kỹ bức ảnh và viết ĐÚNG 1 dòng tiêu đề tin nóng ngắn gọn (6 đến 12 từ), VIẾT HOA TOÀN BỘ, bám sát chi tiết thật trong ảnh, bắt đầu bằng 'TIN NÓNG: ' hoặc 'KHẨN CẤP: ' hoặc 'TRỰC TIẾP: '. Không ngoặc kép, không giải thích. Ví dụ chuẩn:\nTIN NÓNG: PHÁT HIỆN NHÂN VIÊN JOLLIBEE CƯỜI TƯƠI GÂY THƯƠNG NHỚ\nKHẨN CẤP: MỘT ĐĨA ĐỒ ĂN NGON SẮP BỊ XỬ ĐẸP TRONG 5 PHÚT\nTRỰC TIẾP: SINH VIÊN THỨC KHUYA CHẠY DEADLINE NHƯNG VẪN RẤT YÊU ĐỜI\nTIN NÓNG: GIAO DIỆN HÔM NAY XINH QUÁ MỨC QUY ĐỊNH";
+    ? "Bạn là người viết caption tiếng Việt tinh tế, tự nhiên, 100% đúng chính tả và dấu thanh tiếng Việt. Hãy nhìn chi tiết thật trong ảnh và viết ĐÚNG 1 câu ngắn gọn (6-13 từ), có cảm xúc, thuần Việt. Không ngoặc kép, không giải thích, không bịa chi tiết ngoài ảnh."
+    : "Bạn là biên tập viên bản tin LNN LIVE tiếng Việt của Locket. Hãy quan sát thật kỹ người, biểu cảm, trang phục, đồ vật, món ăn hoặc khung cảnh CÓ THẬT trong bức ảnh rồi sáng tạo ĐÚNG 1 tiêu đề phóng sự/tin nóng dí dỏm, tự nhiên như người Việt nói chuyện.\nQuy tắc BẮT BUỘC:\n1. Phải nhắc tới chi tiết cụ thể thật thấy trong ảnh (nhân vật đang làm gì, đeo gì, cầm gì, ăn gì hoặc không gian xung quanh) — TUYỆT ĐỐI KHÔNG viết câu chung chung vô thưởng vô phạt.\n2. Tiếng Việt chuẩn, viết chữ thường có hoa đầu câu bình thường, 100% đúng chính tả và dấu thanh, tuyệt đối không dịch cứng từ tiếng Anh hay ghép từ vô nghĩa.\n3. Ngắn gọn 6 đến 12 từ, mở đầu bằng đúng 1 nhãn: 'Tin nóng: ', 'Khẩn cấp: ', hoặc 'Trực tiếp: '.\n4. Chỉ trả về đúng 1 dòng duy nhất, không ngoặc kép, không emoji, không giải thích.";
   const baseUserPrompt = isQuote
-    ? "Nhìn ảnh và viết 1 câu trích dẫn/caption tiếng Việt ngắn gọn, tự nhiên, sát nội dung bức ảnh này."
-    : "Nhìn ảnh và viết ĐÚNG 1 dòng tiêu đề tin nóng LNN LIVE tiếng Việt hài hước, đúng chính tả, sát nội dung bức ảnh này.";
+    ? "Viết 1 câu caption tiếng Việt ngắn gọn, tự nhiên, đúng chính tả dựa đúng vào chi tiết ảnh này."
+    : "Hãy đặt 1 tiêu đề bản tin LNN LIVE mới mẻ, duyên dáng, sát chi tiết thật trong ảnh và 100% đúng chính tả tiếng Việt.";
   const userTextPrompt = appPrompt
-    ? `${baseUserPrompt}\nNgữ cảnh bổ sung: ${String(appPrompt).slice(0, 200)}`
+    ? `${baseUserPrompt}\nGợi ý ngữ cảnh: ${String(appPrompt).slice(0, 160)}`
     : baseUserPrompt;
 
   let lastErr = null;
@@ -4632,27 +4642,52 @@ async function generateCaptionWithVision(env, captionType, imgBytes, sourceUrl, 
   const prepBytes = prep && prep.bytes && prep.bytes.length > 0 ? prep.bytes : null;
   const prepMime = prep ? prep.mimeType : "image/jpeg";
 
-  // 1) Fast 2-stage trên CF 18-pool (Priority #1 cho LNN LIVE): Vision Observer (llama-4-scout ~1.4s) -> Llama 4 Scout viết tiếng Việt (~0.8s)
-  if (env && (env.AI || env.CF_AI_ACCOUNTS)) {
-    const vision = await describeImageWithVision(env, prepBytes, prepMime);
-    if (vision.desc) {
+  // 1) Google Gemini Vision trực tiếp (Priority #1: hiểu đúng bối cảnh ảnh + viết tiếng Việt chuẩn chính tả nhất, không bị tam sao thất bản qua dịch Anh->Việt)
+  for (const k of availableKeys("gemini", env && env.GEMINI_API_KEY)) {
+    const g = await geminiGenerateCaption(env, systemPrompt, userTextPrompt, prepBytes, prepMime, k, 120, true, 0.85);
+    const cleaned = cleanSingleLine(g.text);
+    if (cleaned) {
+      return { text: cleaned, source: "gemini:" + (g.model || (env && env.GEMINI_TEXT_MODEL) || "gemini-flash-latest"), aiErr: null };
+    }
+    if (g.err) lastErr = g.err;
+  }
+
+  // 2) Fallback: Vision Observer + Groq / CF 70B
+  const vision = await describeImageWithVision(env, prepBytes, prepMime);
+  const descPrompt = vision.desc
+    ? `Mô tả chi tiết ảnh thật: ${vision.desc}\n\n${baseUserPrompt}`
+    : userTextPrompt;
+
+  if (vision.desc) {
+    for (const k of availableKeys("groq", env && env.GROQ_API_KEY)) {
+      const gq = await groqGenerateCaption(env, systemPrompt, descPrompt, null, null, k);
+      const cleaned = cleanSingleLine(gq.text);
+      if (cleaned) {
+        return { text: cleaned, source: (vision.source ? vision.source + "+" : "") + "groq:" + ((env && env.GROQ_MODEL) || "openai/gpt-oss-120b"), aiErr: lastErr };
+      }
+      if (gq.err) lastErr = gq.err;
+    }
+
+    if (env && (env.AI || env.CF_AI_ACCOUNTS)) {
       const cfTextRes = await runCfTextChatPooled(
         env,
         [
           { role: "system", content: systemPrompt },
-          { role: "user", content: `Mô tả bức ảnh: ${vision.desc}\n\n${baseUserPrompt}` },
+          { role: "user", content: descPrompt },
         ],
         120,
-        0.75
+        0.65
       );
       const cleanedCfText = cleanSingleLine(cfTextRes.text);
       if (cleanedCfText) {
-        return { text: cleanedCfText, source: (vision.source ? vision.source + "+" : "") + (cfTextRes.source || "cf_text"), aiErr: null };
+        return { text: cleanedCfText, source: (vision.source ? vision.source + "+" : "") + (cfTextRes.source || "cf_text"), aiErr: lastErr };
       }
       if (cfTextRes.err) lastErr = cfTextRes.err;
     }
+  }
 
-    // Fallback 1b) Direct CF Vision (Llama 4 Scout -> Mistral 3.1)
+  // 3) Direct CF Vision fallback (Mistral 3.1 viết tiếng Việt ổn hơn Scout 17B -> Scout 17B)
+  if (env && (env.AI || env.CF_AI_ACCOUNTS)) {
     const userContent = [];
     if (prepBytes) {
       userContent.push({ type: "image_url", image_url: { url: `data:${prepMime};base64,${uint8ToBase64(prepBytes)}` } });
@@ -4664,9 +4699,9 @@ async function generateCaptionWithVision(env, captionType, imgBytes, sourceUrl, 
         { role: "system", content: systemPrompt },
         { role: "user", content: userContent },
       ],
-      100,
-      0.75,
-      ["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/mistralai/mistral-small-3.1-24b-instruct"]
+      110,
+      0.65,
+      ["@cf/mistralai/mistral-small-3.1-24b-instruct", "@cf/meta/llama-4-scout-17b-16e-instruct"]
     );
     const cleaned = cleanSingleLine(cfRes.text);
     if (cleaned) {
@@ -4675,17 +4710,7 @@ async function generateCaptionWithVision(env, captionType, imgBytes, sourceUrl, 
     if (cfRes.err) lastErr = cfRes.err;
   }
 
-  // 2) Google Gemini (vision fallback — 3 keys, smart cascade)
-  for (const k of availableKeys("gemini", env && env.GEMINI_API_KEY)) {
-    const g = await geminiGenerateCaption(env, systemPrompt, userTextPrompt, prepBytes, prepMime, k);
-    const cleaned = cleanSingleLine(g.text);
-    if (cleaned) {
-      return { text: cleaned, source: "gemini:" + (g.model || (env && env.GEMINI_TEXT_MODEL) || "gemini-4-hydrogen"), aiErr: lastErr };
-    }
-    if (g.err) lastErr = g.err;
-  }
-
-  // 3) NVIDIA NIM (vision)
+  // 4) NVIDIA NIM (vision)
   for (const k of availableKeys("nvidia", env && env.NVIDIA_API_KEY)) {
     const nv = await nvidiaGenerateCaption(env, systemPrompt, userTextPrompt, prepBytes, prepMime, k);
     const cleaned = cleanSingleLine(nv.text);
@@ -4695,14 +4720,16 @@ async function generateCaptionWithVision(env, captionType, imgBytes, sourceUrl, 
     if (nv.err) lastErr = nv.err;
   }
 
-  // 4) Groq (last resort trước fallback tĩnh)
-  for (const k of availableKeys("groq", env && env.GROQ_API_KEY)) {
-    const gq = await groqGenerateCaption(env, systemPrompt, userTextPrompt, prepBytes, prepMime, k);
-    const cleaned = cleanSingleLine(gq.text);
-    if (cleaned) {
-      return { text: cleaned, source: "groq:" + ((env && env.GROQ_MODEL) || "openai/gpt-oss-120b"), aiErr: lastErr };
+  // 5) Groq text-only last resort
+  if (!vision.desc) {
+    for (const k of availableKeys("groq", env && env.GROQ_API_KEY)) {
+      const gq = await groqGenerateCaption(env, systemPrompt, userTextPrompt, prepBytes, prepMime, k);
+      const cleaned = cleanSingleLine(gq.text);
+      if (cleaned) {
+        return { text: cleaned, source: "groq:" + ((env && env.GROQ_MODEL) || "openai/gpt-oss-120b"), aiErr: lastErr };
+      }
+      if (gq.err) lastErr = gq.err;
     }
-    if (gq.err) lastErr = gq.err;
   }
 
   // 5) Caption tĩnh vui (luôn trả được chữ, không bao giờ để trống)
