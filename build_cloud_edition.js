@@ -3093,16 +3093,17 @@ const caP12Match = allInOneExisting.match(/ca-p12\s*=\s*(.+)/);
 const caPassphrase = caPassMatch ? caPassMatch[1].trim() : 'ha3p1Jdy';
 const caP12 = caP12Match ? caP12Match[1].trim() : '';
 
-function makeConf(includeP12) {
-    return `#!name=Locket Gold Tommm Cloud 24/7
-#!desc=Locket Gold Độc Lập 100% của Tommm (360+ Captions, Thứ Ngày Đa Ngôn Ngữ, Video 60s, Rollcall Strip & All Apps)
+function makeConf(includeP12, updateFileName) {
+    var upd = updateFileName || 'Locket_Tomm.conf';
+    return `#!name=Locket_Tomm
+#!desc=Locket Gold Độc Lập 100% của Tomm (580+ Captions, Thứ Ngày Đa Ngôn Ngữ, Video 45s, Nhạc & AI Filter)
 [General]
 bypass-system = true
 skip-proxy = *.local, *.crashlytics.com
 tun-excluded-routes = 192.168.0.0/16, 10.0.0.0/8, 172.16.0.0/12
 dns-server = 1.1.1.1, 8.8.8.8, 223.5.5.5
 fallback-dns-server = 8.8.4.4, 1.0.0.1
-update-url = ${ghRawBase}/Locket_Tommm_Cloud.conf
+update-url = ${ghRawBase}/${upd}
 
 [Rule]
 DOMAIN-SUFFIX,sentry.io,REJECT
@@ -3188,14 +3189,16 @@ hostname = %APPEND%, *.googlevideo.com, youtubei.googleapis.com, music.youtube.c
 `;
 }
 
-fs.writeFileSync(path.join(baseDir, 'Locket_Tommm_Cloud.conf'), makeConf(false), 'utf8');
+fs.writeFileSync(path.join(baseDir, 'Locket_Tomm.conf'), makeConf(false, 'Locket_Tomm.conf'), 'utf8');
+fs.writeFileSync(path.join(baseDir, 'Locket_Tommm_Cloud.conf'), makeConf(false, 'Locket_Tommm_Cloud.conf'), 'utf8');
 if (hasAllInOne && caP12) {
-    fs.writeFileSync(path.join(baseDir, 'Locket_Tommm_Private.conf'), makeConf(true), 'utf8');
+    fs.writeFileSync(path.join(baseDir, 'Locket_Tomm_Private.conf'), makeConf(true, 'Locket_Tomm.conf'), 'utf8');
+    fs.writeFileSync(path.join(baseDir, 'Locket_Tommm_Private.conf'), makeConf(true, 'Locket_Tommm_Cloud.conf'), 'utf8');
 }
 
 // Also generate Shadowrocket Module (.sgmodule) so users NEVER lose their CA certificate when updating!
-const sgModuleContent = `#!name=Locket Gold • ✨Tommm✨ (Cloud 24/7)
-#!desc=Mở khóa Locket Gold VIP, 360+ Captions, Nhạc Spotify/YT/AM, Filter AI & Tự cập nhật script 30 phút/lần — By ✨Tommm✨
+const sgModuleContent = `#!name=Locket_Tomm
+#!desc=Mở khóa Locket Gold VIP, 580+ Captions, Nhạc Spotify/YT/AM, Filter AI 3D & Tự cập nhật script — By Tomm
 #!system=ios
 
 [Rule]
@@ -3255,9 +3258,10 @@ tommm_am_music_sniffer = type=http-request, pattern=^https?:\\/\\/amp-api\\.musi
 [MITM]
 hostname = %APPEND%, *.googlevideo.com, youtubei.googleapis.com, music.youtube.com, m.youtube.com, www.youtube.com, s.youtube.com, -redirector*.googlevideo.com, api.revenuecat.com, firebaseremoteconfig.googleapis.com, api.rc-backup.com, us-central1-locket-4252a.cloudfunctions.net, api.locketcamera.com, spclient.wg.spotify.com, *spclient.spotify.com, amp-api.music.apple.com
 `;
+fs.writeFileSync(path.join(baseDir, 'Locket_Tomm.sgmodule'), sgModuleContent, 'utf8');
 fs.writeFileSync(path.join(baseDir, 'Locket_Tommm_Cloud.sgmodule'), sgModuleContent, 'utf8');
 
 console.log("Built 4 modular scripts:");
-for (const fn of ['js_tommm_deleteHeader.js', 'js_tommm_gold.js', 'js_tommm_badge.js', 'js_tommm_rc.js', 'Locket_Tommm_Cloud.conf']) {
+for (const fn of ['js_tommm_deleteHeader.js', 'js_tommm_gold.js', 'js_tommm_badge.js', 'js_tommm_rc.js', 'Locket_Tomm.conf', 'Locket_Tomm.sgmodule', 'Locket_Tommm_Cloud.conf']) {
     console.log(" ", fn, "->", fs.statSync(path.join(baseDir, fn)).size, "bytes");
 }
