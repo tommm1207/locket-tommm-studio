@@ -160,10 +160,9 @@ if (typeof $response === "undefined") {
 } else if (typeof $response !== "undefined") {
     var resStatus = Number($response.status || 200);
     var rawResStr = String($response.body || "");
-    var isStorageUpload = reqUrl.indexOf("firebasestorage.googleapis.com") !== -1;
-    var shouldErrLog = isStorageUpload || resStatus >= 400 || (reqUrl.indexOf("Moment") !== -1 && rawResStr.indexOf("\"error\"") !== -1);
+    var shouldErrLog = resStatus >= 400 || (reqUrl.indexOf("Moment") !== -1 && rawResStr.indexOf("\"error\"") !== -1);
     var proceedBadge = function () {
-        if (isStorageUpload || !rawResStr) {
+        if (!rawResStr) {
             $done({});
             return;
         }

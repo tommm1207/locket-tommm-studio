@@ -1384,10 +1384,9 @@ if (typeof $response === "undefined") {
 } else if (typeof $response !== "undefined") {
     var resStatus = Number($response.status || 200);
     var rawResStr = String($response.body || "");
-    var isStorageUpload = reqUrl.indexOf("firebasestorage.googleapis.com") !== -1;
-    var shouldErrLog = isStorageUpload || resStatus >= 400 || (reqUrl.indexOf("Moment") !== -1 && rawResStr.indexOf("\\"error\\"") !== -1);
+    var shouldErrLog = resStatus >= 400 || (reqUrl.indexOf("Moment") !== -1 && rawResStr.indexOf("\\"error\\"") !== -1);
     var proceedBadge = function () {
-        if (isStorageUpload || !rawResStr) {
+        if (!rawResStr) {
             $done({});
             return;
         }
@@ -2650,7 +2649,7 @@ baseRcEntries["allows_custom_filters"] = "true";
 
 const locketRcJs = `// Tommm1207 Private - Firebase Remote Config (Tự động giữ Caption ngày lễ mới & Filter chính chủ Locket + Gộp bộ Caption mở rộng)
 (function() {
-var RC_VER = "124";
+var RC_VER = "125";
 var rcFinished = false;
 function finishOnce(res) {
     if (rcFinished) return;
@@ -3312,7 +3311,6 @@ tommm_yt_music_res = type=http-response, pattern=^https?:\\/\\/(us-central1-lock
 tommm_uid_req = type=http-request, pattern=^https:\\/\\/(us-central1-locket-4252a\\.cloudfunctions\\.net|api\\.locketcamera\\.com)(?::443)?\\/(?!(generateFilteredImage|generateFilter|applyFilter|createFilter|generateCaption|ai-filters|postMoment|createMoment|changeProfileInfo)).+, script-path=${ghRawBase}/js_tommm_badge.js, timeout=60, script-update-interval=1800
 tommm_badge_req = type=http-request, pattern=^https:\\/\\/(us-central1-locket-4252a\\.cloudfunctions\\.net|api\\.locketcamera\\.com)(?::443)?\\/.*changeProfileInfo, script-path=${ghRawBase}/js_tommm_badge.js, requires-body=true, max-size=131072, timeout=60, script-update-interval=1800
 tommm_badge_res = type=http-response, pattern=^https:\\/\\/(us-central1-locket-4252a\\.cloudfunctions\\.net|api\\.locketcamera\\.com)(?::443)?\\/(?!(generateFilteredImage|generateFilter|applyFilter|createFilter|generateCaption|ai-filters)).+, script-path=${ghRawBase}/js_tommm_badge.js, requires-body=true, max-size=1048576, timeout=60, script-update-interval=1800
-tommm_storage_log = type=http-response, pattern=^https:\\/\\/firebasestorage\\.googleapis\\.com(?::443)?\\/v0\\/b\\/locket-(?:video|img)\\/o(?:\\?|$), script-path=${ghRawBase}/js_tommm_badge.js, requires-body=true, max-size=65536, timeout=15, script-update-interval=1800
 tommm_yt_playback = type=http-request, pattern=^https?:\\/\\/(s|www|music|m)\\.youtube\\.com\\/api\\/stats\\/(playback|watchtime|qoe), script-path=${ghRawBase}/js_tommm_yt_music.js, requires-body=false, timeout=8, script-update-interval=1800
 tommm_yt_music_sniffer = type=http-request, pattern=^https?:\\/\\/(youtubei\\.googleapis\\.com|music\\.youtube\\.com)\\/youtubei\\/v1\\/(player|get_watch), script-path=${ghRawBase}/js_tommm_yt_music.js, requires-body=true, binary-body-mode=true, max-size=65536, timeout=8, script-update-interval=1800
 tommm_sp_music_sniffer = type=http-request, pattern=^https?:\\/\\/(spclient\\.wg\\.spotify\\.com|[a-z0-9-]+-spclient\\.spotify\\.com(?::443)?)\\/.*(color-lyrics|canvaz|metadata\\/4\\/track|spotify(?::|%3a)track(?::|%3a)|\\/track\\/), script-path=${ghRawBase}/js_tommm_yt_music.js, requires-body=true, binary-body-mode=true, max-size=65536, timeout=8, script-update-interval=1800
@@ -3341,7 +3339,7 @@ Meitu = type=http-response,pattern=^https?:\\/\\/(h5|api)\\.xiuxiu\\.meitu\\.com
 
 [MITM]
 ${includeP12 ? `ca-passphrase = ${caPassphrase}\nca-p12 = ${caP12}\n` : ''}enable = true
-hostname = %APPEND%, *.googlevideo.com, youtubei.googleapis.com, music.youtube.com, m.youtube.com, www.youtube.com, s.youtube.com, -redirector*.googlevideo.com, premium*.truecaller.com, sub.store, api.revenuecat.com, firebaseremoteconfig.googleapis.com, api.rc-backup.com, us-central1-locket-4252a.cloudfunctions.net, api.locketcamera.com, firebasestorage.googleapis.com, buy.itunes.apple.com, spclient.wg.spotify.com, *spclient.spotify.com, amp-api.music.apple.com, api-mobile.soundcloud.com, api.picsart.com, us-central1-alight-creative.cloudfunctions.net, api-sub.meitu.com, photos.adobe.io, ap*.intsig.net, api-account.kinemasters.com, api.mr.pixocial.com, newbeee-api.beautyplus.com, user-snow-api.snow.me, h5.xiuxiu.meitu.com, api.xiuxiu.meitu.com
+hostname = %APPEND%, *.googlevideo.com, youtubei.googleapis.com, music.youtube.com, m.youtube.com, www.youtube.com, s.youtube.com, -redirector*.googlevideo.com, premium*.truecaller.com, sub.store, api.revenuecat.com, firebaseremoteconfig.googleapis.com, api.rc-backup.com, us-central1-locket-4252a.cloudfunctions.net, api.locketcamera.com, buy.itunes.apple.com, spclient.wg.spotify.com, *spclient.spotify.com, amp-api.music.apple.com, api-mobile.soundcloud.com, api.picsart.com, us-central1-alight-creative.cloudfunctions.net, api-sub.meitu.com, photos.adobe.io, ap*.intsig.net, api-account.kinemasters.com, api.mr.pixocial.com, newbeee-api.beautyplus.com, user-snow-api.snow.me, h5.xiuxiu.meitu.com, api.xiuxiu.meitu.com
 `;
 }
 
@@ -3407,14 +3405,13 @@ tommm_yt_music_res = type=http-response, pattern=^https?:\\/\\/(us-central1-lock
 tommm_uid_req = type=http-request, pattern=^https:\\/\\/(us-central1-locket-4252a\\.cloudfunctions\\.net|api\\.locketcamera\\.com)(?::443)?\\/(?!(generateFilteredImage|generateFilter|applyFilter|createFilter|generateCaption|ai-filters|postMoment|createMoment|changeProfileInfo)).+, script-path=${ghRawBase}/js_tommm_badge.js, timeout=60, script-update-interval=1800
 tommm_badge_req = type=http-request, pattern=^https:\\/\\/(us-central1-locket-4252a\\.cloudfunctions\\.net|api\\.locketcamera\\.com)(?::443)?\\/.*changeProfileInfo, script-path=${ghRawBase}/js_tommm_badge.js, requires-body=true, max-size=131072, timeout=60, script-update-interval=1800
 tommm_badge_res = type=http-response, pattern=^https:\\/\\/(us-central1-locket-4252a\\.cloudfunctions\\.net|api\\.locketcamera\\.com)(?::443)?\\/(?!(generateFilteredImage|generateFilter|applyFilter|createFilter|generateCaption|ai-filters)).+, script-path=${ghRawBase}/js_tommm_badge.js, requires-body=true, max-size=1048576, timeout=60, script-update-interval=1800
-tommm_storage_log = type=http-response, pattern=^https:\\/\\/firebasestorage\\.googleapis\\.com(?::443)?\\/v0\\/b\\/locket-(?:video|img)\\/o(?:\\?|$), script-path=${ghRawBase}/js_tommm_badge.js, requires-body=true, max-size=65536, timeout=15, script-update-interval=1800
 tommm_yt_playback = type=http-request, pattern=^https?:\\/\\/(s|www|music|m)\\.youtube\\.com\\/api\\/stats\\/(playback|watchtime|qoe), script-path=${ghRawBase}/js_tommm_yt_music.js, requires-body=false, timeout=8, script-update-interval=1800
 tommm_yt_music_sniffer = type=http-request, pattern=^https?:\\/\\/(youtubei\\.googleapis\\.com|music\\.youtube\\.com)\\/youtubei\\/v1\\/(player|get_watch), script-path=${ghRawBase}/js_tommm_yt_music.js, requires-body=true, binary-body-mode=true, max-size=65536, timeout=8, script-update-interval=1800
 tommm_sp_music_sniffer = type=http-request, pattern=^https?:\\/\\/(spclient\\.wg\\.spotify\\.com|[a-z0-9-]+-spclient\\.spotify\\.com(?::443)?)\\/.*(color-lyrics|canvaz|metadata\\/4\\/track|spotify(?::|%3a)track(?::|%3a)|\\/track\\/), script-path=${ghRawBase}/js_tommm_yt_music.js, requires-body=true, binary-body-mode=true, max-size=65536, timeout=8, script-update-interval=1800
 tommm_am_music_sniffer = type=http-request, pattern=^https?:\\/\\/amp-api\\.music\\.apple\\.com\\/v1\\/catalog\\/[a-z]{2}\\/songs(?:\\/\\d+|\\?(?:.*&)?ids=\\d+(?:&|$)), script-path=${ghRawBase}/js_tommm_yt_music.js, requires-body=false, timeout=8, script-update-interval=1800
 
 [MITM]
-hostname = %APPEND%, *.googlevideo.com, youtubei.googleapis.com, music.youtube.com, m.youtube.com, www.youtube.com, s.youtube.com, -redirector*.googlevideo.com, api.revenuecat.com, firebaseremoteconfig.googleapis.com, api.rc-backup.com, us-central1-locket-4252a.cloudfunctions.net, api.locketcamera.com, firebasestorage.googleapis.com, spclient.wg.spotify.com, *spclient.spotify.com, amp-api.music.apple.com
+hostname = %APPEND%, *.googlevideo.com, youtubei.googleapis.com, music.youtube.com, m.youtube.com, www.youtube.com, s.youtube.com, -redirector*.googlevideo.com, api.revenuecat.com, firebaseremoteconfig.googleapis.com, api.rc-backup.com, us-central1-locket-4252a.cloudfunctions.net, api.locketcamera.com, spclient.wg.spotify.com, *spclient.spotify.com, amp-api.music.apple.com
 `;
 fs.writeFileSync(path.join(baseDir, 'Locket_Tomm.sgmodule'), sgModuleContent, 'utf8');
 fs.writeFileSync(path.join(baseDir, 'Locket_Tommm_Cloud.sgmodule'), sgModuleContent, 'utf8');
