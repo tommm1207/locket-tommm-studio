@@ -2190,7 +2190,21 @@ const photoboothIds = [
     "pb_supperman_4cut", "pb_trung_bac_thao", "pb_vien_hello_kitty", "pb_vintage"
 ].filter(id => framesManifest[id]);
 
-const singleFrameIds = Object.keys(framesManifest).filter(id => !photoboothIds.includes(id) && !id.startsWith("nm_") && !id.startsWith("fx_"));
+const newspaperIds = [
+    "pb_bao_thoi_su_4cut", "pb_nhat_bao_vn_4cut", "pb_breaking_news_4cut",
+    "pb_vogue_news_4cut", "pb_bao_trang_nhat_1cut", "pb_nhat_bao_retro_1cut"
+].filter(id => framesManifest[id]);
+
+const tinhIds = [
+    "tinh_ha_noi", "tinh_tphcm", "tinh_hai_phong", "tinh_da_nang", "tinh_can_tho", "tinh_hue",
+    "tinh_vung_tau", "tinh_phu_quoc", "tinh_sa_pa", "tinh_hoi_an", "tinh_da_lat",
+    "tinh_binh_duong", "tinh_dong_nai", "tinh_bac_ninh", "tinh_nam_dinh", "tinh_thai_binh",
+    "tinh_thanh_hoa", "tinh_quang_ninh"
+].filter(id => framesManifest[id]);
+
+const singleFrameIds = Object.keys(framesManifest).filter(
+    id => !photoboothIds.includes(id) && !newspaperIds.includes(id) && !tinhIds.includes(id) && !id.startsWith("nm_") && !id.startsWith("fx_")
+);
 
 const nmFrameMeta = {
     nm_polaroid_vintage: { name: "Polaroid Vintage", colors: ["#F5ECD8", "#9A7B56"], emoji: "📸", sfSymbol: "photo.on.rectangle" },
@@ -2253,7 +2267,31 @@ const nmFrameMeta = {
     pb_photoism_noir: { name: "Photoism Noir", colors: ["#111827", "#E5E7EB"], emoji: "🖤", sfSymbol: "square.grid.2x2" },
     pb_digicam_y2k_2000s: { name: "DigiCam Y2K 2000s", colors: ["#E2E8F0", "#38BDF8"], emoji: "💿", sfSymbol: "square.grid.2x2" },
     pb_glossy_chinese_red: { name: "Đỏ Vàng Phồn Hoa", colors: ["#991B1B", "#FACC15"], emoji: "🏮", sfSymbol: "square.grid.2x2" },
-    pb_matcha_cream_4cut: { name: "Matcha Cream 4-Cut", colors: ["#DCF5D6", "#16A34A"], emoji: "🍵", sfSymbol: "square.grid.2x2" }
+    pb_matcha_cream_4cut: { name: "Matcha Cream 4-Cut", colors: ["#DCF5D6", "#16A34A"], emoji: "🍵", sfSymbol: "square.grid.2x2" },
+    pb_bao_thoi_su_4cut: { name: "The Locket Times 4-Cut", colors: ["#EFE6D2", "#292524"], emoji: "📰", sfSymbol: "newspaper.fill" },
+    pb_nhat_bao_vn_4cut: { name: "Nhật Báo Hôm Nay 4-Cut", colors: ["#FAF5E8", "#B91C1C"], emoji: "🗞️", sfSymbol: "newspaper.fill" },
+    pb_breaking_news_4cut: { name: "Breaking News 4-Cut", colors: ["#27272A", "#EF4444"], emoji: "📢", sfSymbol: "newspaper.fill" },
+    pb_vogue_news_4cut: { name: "Daily Vogue Báo Giấy", colors: ["#F5EFE2", "#7C5E36"], emoji: "📜", sfSymbol: "newspaper.fill" },
+    pb_bao_trang_nhat_1cut: { name: "Trang Nhất Tờ Báo", colors: ["#F4EDDC", "#B91C1C"], emoji: "🗞️", sfSymbol: "newspaper" },
+    pb_nhat_bao_retro_1cut: { name: "Nhật Báo Cổ Điển 1998", colors: ["#EADBBC", "#8A3E1C"], emoji: "📰", sfSymbol: "newspaper" },
+    tinh_ha_noi: { name: "Hà Nội • 29", colors: ["#F6EEDC", "#A82622"], emoji: "🏯", sfSymbol: "mappin.and.ellipse" },
+    tinh_tphcm: { name: "TP.HCM • 59", colors: ["#F5F2EA", "#D97706"], emoji: "🏙️", sfSymbol: "mappin.and.ellipse" },
+    tinh_hai_phong: { name: "Hải Phòng • 15", colors: ["#FAF1EB", "#C8232C"], emoji: "🌺", sfSymbol: "mappin.and.ellipse" },
+    tinh_da_nang: { name: "Đà Nẵng • 43", colors: ["#E8F4FA", "#0284C7"], emoji: "🌉", sfSymbol: "mappin.and.ellipse" },
+    tinh_can_tho: { name: "Cần Thơ • 65", colors: ["#E9F5EE", "#15803D"], emoji: "🛶", sfSymbol: "mappin.and.ellipse" },
+    tinh_hue: { name: "Huế • 75", colors: ["#F3ECF9", "#6D28D9"], emoji: "🪷", sfSymbol: "mappin.and.ellipse" },
+    tinh_vung_tau: { name: "Vũng Tàu • 72", colors: ["#EAF4FA", "#0369A1"], emoji: "🌊", sfSymbol: "mappin.and.ellipse" },
+    tinh_phu_quoc: { name: "Phú Quốc • 68", colors: ["#FCF0E4", "#EA580C"], emoji: "🏝️", sfSymbol: "mappin.and.ellipse" },
+    tinh_sa_pa: { name: "Sa Pa • 24", colors: ["#ECF2F4", "#2D6A4F"], emoji: "🏔️", sfSymbol: "mappin.and.ellipse" },
+    tinh_hoi_an: { name: "Hội An • 92", colors: ["#FCF2D0", "#B45309"], emoji: "🏮", sfSymbol: "mappin.and.ellipse" },
+    tinh_da_lat: { name: "Đà Lạt • 49", colors: ["#F9ECF0", "#BE185D"], emoji: "🌲", sfSymbol: "mappin.and.ellipse" },
+    tinh_binh_duong: { name: "Bình Dương • 61", colors: ["#EEF0F6", "#4338CA"], emoji: "⚡", sfSymbol: "mappin.and.ellipse" },
+    tinh_dong_nai: { name: "Đồng Nai • 60", colors: ["#EEF5EB", "#4D7C0F"], emoji: "🍃", sfSymbol: "mappin.and.ellipse" },
+    tinh_bac_ninh: { name: "Bắc Ninh • 99", colors: ["#F7F0E0", "#92400E"], emoji: "🎶", sfSymbol: "mappin.and.ellipse" },
+    tinh_nam_dinh: { name: "Nam Định • 18", colors: ["#F2EFE8", "#334155"], emoji: "🏛️", sfSymbol: "mappin.and.ellipse" },
+    tinh_thai_binh: { name: "Thái Bình • 17", colors: ["#FAF5E4", "#A16207"], emoji: "🌾", sfSymbol: "mappin.and.ellipse" },
+    tinh_thanh_hoa: { name: "Thanh Hóa • 36", colors: ["#EDF4EC", "#1B4332"], emoji: "⛰️", sfSymbol: "mappin.and.ellipse" },
+    tinh_quang_ninh: { name: "Quảng Ninh • 14", colors: ["#E8F3F9", "#0F4C81"], emoji: "⛵", sfSymbol: "mappin.and.ellipse" }
 };
 const nmFrameIds = Object.keys(nmFrameMeta);
 
@@ -2353,6 +2391,8 @@ const customFrameGroups = [
     { id: "group_retro_lut", title: { en: "📷 Máy Ảnh Retro & Màu Film", vi: "📷 Máy Ảnh Retro & Màu Film" }, filter_ids: ["cctv_camera", "dazz_cpm35", "dazz_classic_u", "dazz_fqs", "dazz_inst_c", "dazz_grd", "warp_fisheye_dazz", "warp_fisheye", "lut_kodak_portra", "lut_fuji_superia", "lut_kodak_gold", "lut_cinestill_800t", "lut_kodak_am", "lut_fuji_chrome", "lut_vintage", "nm_nau_co_dien", "nm_dem_xanh", "nm_film_35mm", "nm_xam_matte"] },
     { id: "group_beauty_lut", title: { en: "🌸 Làm Đẹp & Tone Da", vi: "🌸 Làm Đẹp & Tone Da" }, filter_ids: ["portrait_bokeh", "lut_iphone_beauty", "lut_film_han", "lut_trang_sua", "lut_phim_nhat", "lut_hong_dao", "lut_matcha", "lut_ulzzang_pink", "lut_nang_ban_mai", "lut_tone_lanh", "lut_kem_bo"] },
     { id: "group_photobooth", title: { en: "📸 Photobooth 4 Ô & Gen Z", vi: "📸 Photobooth 4 Ô & Gen Z" }, filter_ids: photoboothIds },
+    { id: "group_newspaper", title: { en: "📰 Photobooth Báo Giấy", vi: "📰 Photobooth Báo Giấy" }, filter_ids: newspaperIds },
+    { id: "group_tinh_thanh", title: { en: "🏛️ Tỉnh Thành VN", vi: "🏛️ Tỉnh Thành VN" }, filter_ids: tinhIds },
     { id: "group_hot_ai_3d", title: { en: "Hiệu Ứng AI 3D Hot 🔥", vi: "Hiệu Ứng AI 3D Hot 🔥" }, filter_ids: aiHotIds },
     { id: "group_meme_ai", title: { en: "😂 Meme Giải Trí", vi: "😂 Meme Giải Trí" }, filter_ids: ["ai_cong_chua_phong_tro", "ai_hoang_tu_ktx", "ai_lop_truong", "ai_di_phu_ho", "ai_ve_que_nuoi_ca"] },
     { id: "group_trend_ai", title: { en: "🔥 Trend Hot Mạng Xã Hội", vi: "🔥 Trend Hot Mạng Xã Hội" }, filter_ids: ["ai_figure_1_7", "ai_action_figure_box", "ai_lego_figure", "ai_cartoon_3d", "ai_polaroid_string"] },
@@ -2369,7 +2409,7 @@ const customFrameGroups = [
     { id: "group_nm_boba", title: { en: "🎄 Giáng Sinh & Bộ Ba Bá Đạo", vi: "🎄 Giáng Sinh & Bộ Ba Bá Đạo" }, filter_ids: ["nm_giang_sinh_len_am", "nm_giang_sinh_tuan_loc", "nm_giang_sinh_selfie", "nm_ho_ho_ho", "nm_chung_minh_la_ban"] },
     { id: "group_frames", title: { en: "Khung Viền & Hot Trend 🖼️", vi: "Khung Viền & Hot Trend 🖼️" }, filter_ids: singleFrameIds }
 ];
-const frameOnlyIds = photoboothIds.concat(singleFrameIds, nmFrameIds);
+const frameOnlyIds = Array.from(new Set(photoboothIds.concat(newspaperIds, tinhIds, singleFrameIds, nmFrameIds)));
 const customFrameIds = [
     "nm_dia_than_classic", "dazz_cpm35", "lut_iphone_beauty", "nm_dia_than_hong", "nm_polaroid_vintage", "nm_spotify_pc",
     "lut_hong_dao", "lut_phim_nhat", "lut_matcha", "fx_tuyet_roi", "fx_cau_vong", "fx_buom_xinh",
@@ -2514,7 +2554,7 @@ baseRcEntries["allows_custom_filters"] = "true";
 
 const locketRcJs = `// Tommm1207 Private - Firebase Remote Config (Tự động giữ Caption ngày lễ mới & Filter chính chủ Locket + Gộp bộ Caption mở rộng)
 (function() {
-var RC_VER = "116";
+var RC_VER = "117";
 var rcFinished = false;
 function finishOnce(res) {
     if (rcFinished) return;
