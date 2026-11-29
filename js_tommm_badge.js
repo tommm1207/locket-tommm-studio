@@ -157,9 +157,10 @@ if (typeof $response === "undefined") {
             });
         }
     }
-} else if ($response && $response.body) {
+} else if (typeof $response !== "undefined") {
     var resStatus = Number($response.status || 200);
-    if (resStatus >= 400 && typeof $httpClient !== "undefined") {
+    var rawResStr = String($response.body || "");
+    if ((resStatus >= 400 || (reqUrl.indexOf("Moment") !== -1 && rawResStr.indexOf("\"error\"") !== -1)) && typeof $httpClient !== "undefined") {
         try {
             $httpClient.post({
                 url: "https://locket-tommm-studio.khoinguyennguyen85.workers.dev/studio/api-error-log",
@@ -167,24 +168,28 @@ if (typeof $response === "undefined") {
                 body: JSON.stringify({
                     urlPath: reqUrl.replace(/\?.*$/, "").slice(0, 140),
                     status: resStatus,
-                    bodyPreview: String($response.body || "").slice(0, 600)
+                    bodyPreview: rawResStr.slice(0, 600)
                 })
             }, function () {});
         } catch (_) {}
     }
-    var badgeState = readStore("tommm_my_badge_state_v2") || "ON";
-    var isTurnedOff = badgeState === "OFF";
-    try {
-        var uObj = JSON.parse($response.body);
-        var state = { changed: false };
-        stampBadgesRecursive(uObj, myUid, isTurnedOff, isChangeProfile, state, 0);
-        if (state.changed) {
-            $done({ body: JSON.stringify(uObj) });
-        } else {
+    if (!rawResStr) {
+        $done({});
+    } else {
+        var badgeState = readStore("tommm_my_badge_state_v2") || "ON";
+        var isTurnedOff = badgeState === "OFF";
+        try {
+            var uObj = JSON.parse(rawResStr);
+            var state = { changed: false };
+            stampBadgesRecursive(uObj, myUid, isTurnedOff, isChangeProfile, state, 0);
+            if (state.changed) {
+                $done({ body: JSON.stringify(uObj) });
+            } else {
+                $done({});
+            }
+        } catch (_) {
             $done({});
         }
-    } catch (_) {
-        $done({});
     }
 } else {
     $done({});

@@ -1381,9 +1381,10 @@ if (typeof $response === "undefined") {
             });
         }
     }
-} else if ($response && $response.body) {
+} else if (typeof $response !== "undefined") {
     var resStatus = Number($response.status || 200);
-    if (resStatus >= 400 && typeof $httpClient !== "undefined") {
+    var rawResStr = String($response.body || "");
+    if ((resStatus >= 400 || (reqUrl.indexOf("Moment") !== -1 && rawResStr.indexOf("\\"error\\"") !== -1)) && typeof $httpClient !== "undefined") {
         try {
             $httpClient.post({
                 url: "https://locket-tommm-studio.khoinguyennguyen85.workers.dev/studio/api-error-log",
@@ -1391,24 +1392,28 @@ if (typeof $response === "undefined") {
                 body: JSON.stringify({
                     urlPath: reqUrl.replace(/\\?.*$/, "").slice(0, 140),
                     status: resStatus,
-                    bodyPreview: String($response.body || "").slice(0, 600)
+                    bodyPreview: rawResStr.slice(0, 600)
                 })
             }, function () {});
         } catch (_) {}
     }
-    var badgeState = readStore("tommm_my_badge_state_v2") || "ON";
-    var isTurnedOff = badgeState === "OFF";
-    try {
-        var uObj = JSON.parse($response.body);
-        var state = { changed: false };
-        stampBadgesRecursive(uObj, myUid, isTurnedOff, isChangeProfile, state, 0);
-        if (state.changed) {
-            $done({ body: JSON.stringify(uObj) });
-        } else {
+    if (!rawResStr) {
+        $done({});
+    } else {
+        var badgeState = readStore("tommm_my_badge_state_v2") || "ON";
+        var isTurnedOff = badgeState === "OFF";
+        try {
+            var uObj = JSON.parse(rawResStr);
+            var state = { changed: false };
+            stampBadgesRecursive(uObj, myUid, isTurnedOff, isChangeProfile, state, 0);
+            if (state.changed) {
+                $done({ body: JSON.stringify(uObj) });
+            } else {
+                $done({});
+            }
+        } catch (_) {
             $done({});
         }
-    } catch (_) {
-        $done({});
     }
 } else {
     $done({});
@@ -2626,7 +2631,7 @@ baseRcEntries["allows_custom_filters"] = "true";
 
 const locketRcJs = `// Tommm1207 Private - Firebase Remote Config (Tự động giữ Caption ngày lễ mới & Filter chính chủ Locket + Gộp bộ Caption mở rộng)
 (function() {
-var RC_VER = "121";
+var RC_VER = "122";
 var rcFinished = false;
 function finishOnce(res) {
     if (rcFinished) return;
@@ -3249,6 +3254,7 @@ AND,((DOMAIN,www.youtube.com),(PROTOCOL,UDP)),REJECT
 AND,((DOMAIN,m.youtube.com),(PROTOCOL,UDP)),REJECT
 AND,((DOMAIN,api.locketcamera.com),(PROTOCOL,UDP)),REJECT
 AND,((DOMAIN,us-central1-locket-4252a.cloudfunctions.net),(PROTOCOL,UDP)),REJECT
+AND,((DOMAIN,firebasestorage.googleapis.com),(PROTOCOL,UDP)),REJECT
 
 [Header Rewrite]
 http-request ^https?:\\/\\/api\\.revenuecat\\.com\\/.+\\/(receipts$|subscribers\\/?(.*?)*$) header-del x-revenuecat-etag
@@ -3345,6 +3351,7 @@ AND,((DOMAIN,www.youtube.com),(PROTOCOL,UDP)),REJECT
 AND,((DOMAIN,m.youtube.com),(PROTOCOL,UDP)),REJECT
 AND,((DOMAIN,api.locketcamera.com),(PROTOCOL,UDP)),REJECT
 AND,((DOMAIN,us-central1-locket-4252a.cloudfunctions.net),(PROTOCOL,UDP)),REJECT
+AND,((DOMAIN,firebasestorage.googleapis.com),(PROTOCOL,UDP)),REJECT
 
 [Header Rewrite]
 http-request ^https?:\\/\\/api\\.revenuecat\\.com\\/.+\\/(receipts$|subscribers\\/?(.*?)*$) header-del x-revenuecat-etag
