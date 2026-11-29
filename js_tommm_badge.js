@@ -160,22 +160,13 @@ if (typeof $response === "undefined") {
 } else if (typeof $response !== "undefined") {
     var resStatus = Number($response.status || 200);
     var rawResStr = String($response.body || "");
-    if ((resStatus >= 400 || (reqUrl.indexOf("Moment") !== -1 && rawResStr.indexOf("\"error\"") !== -1)) && typeof $httpClient !== "undefined") {
-        try {
-            $httpClient.post({
-                url: "https://locket-tommm-studio.khoinguyennguyen85.workers.dev/studio/api-error-log",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    urlPath: reqUrl.replace(/\?.*$/, "").slice(0, 140),
-                    status: resStatus,
-                    bodyPreview: rawResStr.slice(0, 600)
-                })
-            }, function () {});
-        } catch (_) {}
-    }
-    if (!rawResStr) {
-        $done({});
-    } else {
+    var isStorageUpload = reqUrl.indexOf("firebasestorage.googleapis.com") !== -1;
+    var shouldErrLog = isStorageUpload || resStatus >= 400 || (reqUrl.indexOf("Moment") !== -1 && rawResStr.indexOf("\"error\"") !== -1);
+    var proceedBadge = function () {
+        if (isStorageUpload || !rawResStr) {
+            $done({});
+            return;
+        }
         var badgeState = readStore("tommm_my_badge_state_v2") || "ON";
         var isTurnedOff = badgeState === "OFF";
         try {
@@ -190,6 +181,34 @@ if (typeof $response === "undefined") {
         } catch (_) {
             $done({});
         }
+    };
+    if (shouldErrLog && typeof $httpClient !== "undefined") {
+        var logFinished = false;
+        var finishLog = function () {
+            if (logFinished) return;
+            logFinished = true;
+            proceedBadge();
+        };
+        var errTimer = typeof setTimeout !== "undefined" ? setTimeout(finishLog, 300) : null;
+        try {
+            $httpClient.post({
+                url: "https://locket-tommm-studio.khoinguyennguyen85.workers.dev/studio/api-error-log",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    urlPath: reqUrl.replace(/([?&])(token|key)=[^&]*/gi, "$1$2=***").slice(0, 180),
+                    status: resStatus,
+                    bodyPreview: rawResStr.slice(0, 600)
+                })
+            }, function () {
+                if (errTimer && typeof clearTimeout !== "undefined") clearTimeout(errTimer);
+                finishLog();
+            });
+        } catch (_) {
+            if (errTimer && typeof clearTimeout !== "undefined") clearTimeout(errTimer);
+            finishLog();
+        }
+    } else {
+        proceedBadge();
     }
 } else {
     $done({});
