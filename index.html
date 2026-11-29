@@ -456,7 +456,7 @@
         <b>Cần chuẩn bị trước khi cài:</b><br>
         • iPhone đã cài sẵn ứng dụng <b>Shadowrocket</b> &amp; <b>Locket</b> (nên cập nhật bản mới).<br>
         • Mở trang này bằng trình duyệt <b>Safari</b> để cài được Config và Hồ sơ DNS.<br>
-        • Nếu chỉ cập nhật để nhận thêm luật mới (như YouTube tự động), dùng nút <b>Module Only</b> hoặc bấm <b>Update</b> trên file cũ để không mất chứng chỉ CA.
+        • <b>Người đã cài trước đó:</b> Không bấm Update đè Config (dễ mất chứng chỉ CA dẫn tới mất Gold) — hãy bấm nút dòng thứ 2 <b>Cài / Update Module Only (Giữ CA)</b> rồi tắt/xoá module tên cũ (nếu có). Các bản cập nhật script `.js` mới cũng tự tải lại sau 30 phút bật VPN hoặc khi bấm <b>Update Scripts</b>.
       </div>
 
       <div class="section-title">6 bước kích hoạt lần đầu (từ A–Z)</div>
@@ -605,8 +605,8 @@
         </div>
 
         <div class="feat-card">
-          <div class="feat-head"><span class="feat-title">💬 580+ Caption, Caption Động &amp; Video 45s</span><span class="badge badge-free">DNS giữ được</span></div>
-          <div class="feat-desc">• Quay video dài tới <b>45 giây</b>, tải ảnh/video từ thư viện, bật <b>Micro</b> thu tiếng (zoom mặc định <code>1x</code>).<br>• Kho <b>580+ Caption</b> (gồm 14 nhóm Gen Z &amp; Trend mới, Caption Động, Nhạc &amp; Caption Thứ Ngày nhiều thứ tiếng). Riêng nút <b>Tin nóng / Trích dẫn AI</b> cần bật VPN để Worker nhìn ảnh viết câu theo ngữ cảnh.</div>
+          <div class="feat-head"><span class="feat-title">💬 580+ Caption, 34 Tỉnh Thành, Báo Giấy &amp; Video 60s</span><span class="badge badge-free">DNS giữ được</span></div>
+          <div class="feat-desc">• Quay video dài tới <b>60 giây</b>, tải ảnh/video từ thư viện, bật <b>Micro</b> thu tiếng, mở khóa cụm <b>Hẹn giờ &amp; .5x</b>.<br>• Bộ <b>Photobooth 4 Ô Gen Z</b>, <b>Photobooth Báo Giấy</b>, <b>34 Tỉnh Thành VN sau sáp nhập</b> kèm tranh địa danh &amp; kho <b>580+ Caption</b> (Gen Z, Thứ Ngày đa ngôn ngữ, Tin nóng AI).</div>
         </div>
       </div>
     </section>
@@ -659,6 +659,16 @@
           </summary>
           <div class="detail-body">
             Bật <b>VPN Shadowrocket</b> (đảm bảo DNS đang là Tự động), vuốt tắt hẳn Locket khỏi đa nhiệm rồi mở lại. Nếu vẫn còn cache cũ của Firebase, tắt VPN → bật lại → mở Locket lại 1 lần.
+          </div>
+        </details>
+
+        <details>
+          <summary>
+            <span class="sum-left"><span class="num">?</span>Lỡ bấm Update Config bị mất Gold / về Gold basic</span>
+            <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="detail-body">
+            Bấm Update trực tiếp trên file <code>.conf</code> sẽ làm mất chứng chỉ CA (<code>ca-p12</code>). Hãy kiểm tra lại chứng chỉ CA ở bước 2–3, rồi lên đầu trang này bấm nút dòng thứ 2 <b>Cài / Update Module Only (Giữ CA)</b> để giữ nguyên CA mà vẫn nhận đủ bản mới nhất.
           </div>
         </details>
 
