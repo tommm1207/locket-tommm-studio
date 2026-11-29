@@ -2127,20 +2127,31 @@ baseRcEntries["camera_roll_preview_enabled"] = "true";
 baseRcEntries["camera_roll_video_enabled"] = "true";
 baseRcEntries["camera_roll_video_upload_enabled"] = "true";
 baseRcEntries["internal_camera_roll_video_upload_enabled"] = "true";
+baseRcEntries["longer_video"] = "true";
+baseRcEntries["longerVideo"] = "true";
+baseRcEntries["longer_video_enabled"] = "true";
+baseRcEntries["longer_videos_enabled"] = "true";
+baseRcEntries["long_video_enabled"] = "true";
+baseRcEntries["video"] = "true";
+baseRcEntries["video_60s"] = "true";
+baseRcEntries["longer_video_60s"] = "true";
 baseRcEntries["can_record_long_video"] = "true";
-baseRcEntries["camera_roll_video_max_duration"] = "45";
-baseRcEntries["camera_roll_max_duration"] = "45";
-baseRcEntries["camera_roll_duration"] = "45";
-baseRcEntries["video_max_duration"] = "45";
-baseRcEntries["max_video_duration"] = "45";
-baseRcEntries["video_duration"] = "45";
-baseRcEntries["video_length_seconds"] = "45";
-baseRcEntries["max_video_length"] = "45";
-baseRcEntries["max_video_length_seconds"] = "45";
-baseRcEntries["longer_video_max_duration"] = "45";
-baseRcEntries["trim_max_duration"] = "45";
-baseRcEntries["video_trim_max_duration"] = "45";
-baseRcEntries["gold_max_duration"] = "45";
+baseRcEntries["can_record_60s_video"] = "true";
+baseRcEntries["can_upload_60s_video"] = "true";
+baseRcEntries["camera_roll_video_max_duration"] = "60";
+baseRcEntries["camera_roll_max_duration"] = "60";
+baseRcEntries["camera_roll_duration"] = "60";
+baseRcEntries["video_max_duration"] = "60";
+baseRcEntries["max_video_duration"] = "60";
+baseRcEntries["video_duration"] = "60";
+baseRcEntries["video_length_seconds"] = "60";
+baseRcEntries["max_video_length"] = "60";
+baseRcEntries["max_video_length_seconds"] = "60";
+baseRcEntries["longer_video_max_duration"] = "60";
+baseRcEntries["trim_max_duration"] = "60";
+baseRcEntries["video_trim_max_duration"] = "60";
+baseRcEntries["gold_max_duration"] = "60";
+baseRcEntries["goldMaxDuration"] = "60";
 baseRcEntries["quality_mbps"] = "0.42";
 baseRcEntries["qualityMbps"] = "0.42";
 baseRcEntries["camera_quality_mbps"] = "0.5";
@@ -2550,9 +2561,9 @@ delete baseRcEntries["feature_gates_override"];
 // Danh sách gate Gold cần ÉP BẬT, merge lên trên feature_gates LIVE của server (không xoá gate nào).
 // Chỉ gồm các gate THẬT mà binary Locket 2.74.0 đọc (đã đối chiếu RC gốc) — bỏ các tên bịa.
 const TOMMM_FORCE_GATES = [
-    "app_icon_picker", "camera_roll", "camera_roll_video", "camera_roll_video_30s", "camera_roll_video_upload",
-    "photo_library_video", "can_upload_30s_video", "can_record_30s_video",
-    "video", "video_30s", "video_60s", "longer_video", "longer_video_30s", "extended_video_30s",
+    "app_icon_picker", "camera_roll", "camera_roll_video", "camera_roll_video_30s", "camera_roll_video_60s", "camera_roll_video_upload",
+    "photo_library_video", "can_upload_30s_video", "can_record_30s_video", "can_upload_60s_video", "can_record_60s_video",
+    "video", "video_30s", "video_60s", "longer_video", "longer_video_30s", "longer_video_60s", "extended_video_30s", "extended_video_60s", "camera_viewfinder_controls",
     "camera_timer", "self_timer", "timer", "countdown_timer", "camera_countdown",
     "cameras", "camera_picker", "camera_switcher", "camera_selector", "camera_effects", "camera_fx",
     "camera_style", "camera_styles", "camera_styles_enabled", "camera_presets_enabled", "camera_lenses_enabled",
@@ -2601,7 +2612,7 @@ baseRcEntries["allows_custom_filters"] = "true";
 
 const locketRcJs = `// Tommm1207 Private - Firebase Remote Config (Tự động giữ Caption ngày lễ mới & Filter chính chủ Locket + Gộp bộ Caption mở rộng)
 (function() {
-var RC_VER = "119";
+var RC_VER = "120";
 var rcFinished = false;
 function finishOnce(res) {
     if (rcFinished) return;
@@ -2746,10 +2757,12 @@ try {
     try { camObj = JSON.parse(obj.entries["camera"] || "{}"); } catch (_) { camObj = {}; }
     if (!camObj || typeof camObj !== "object" || Array.isArray(camObj)) camObj = {};
     Object.assign(camObj, {
-        gold_max_duration: 45,
-        max_duration: 45,
+        gold_max_duration: 60,
+        max_duration: 60,
         ultra_wide: true,
         volume_button: true,
+        flash_button: true,
+        telephoto: true,
         srgb: true,
         lanczos: true,
         quality_mbps: 0.5
@@ -2771,8 +2784,8 @@ try {
     if (typeof obj.entries["camera_config"] === "string") {
         var camCfgObj = JSON.parse(obj.entries["camera_config"]);
         if (camCfgObj && typeof camCfgObj === "object" && !Array.isArray(camCfgObj)) {
-            camCfgObj.gold_max_duration = 45;
-            camCfgObj.max_duration = 45;
+            camCfgObj.gold_max_duration = 60;
+            camCfgObj.max_duration = 60;
             obj.entries["camera_config"] = JSON.stringify(camCfgObj);
         }
     }
@@ -2788,9 +2801,10 @@ try {
     delete crObj["cameraRollMaxDuration"];
     delete crObj["qualityMbps"];
     Object.assign(crObj, {
-        gold_max_duration: 45,
-        max_duration: 45,
-        video_max_duration: 45,
+        gold_max_duration: 60,
+        max_duration: 60,
+        video_max_duration: 60,
+        trim_max_duration: 60,
         quality_mbps: 0.42
     });
     obj.entries["camera_roll"] = JSON.stringify(crObj);
