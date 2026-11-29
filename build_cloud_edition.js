@@ -2095,6 +2095,31 @@ baseRcEntries["private_moments_enabled"] = "true";
 baseRcEntries["custom_audience_enabled"] = "true";
 baseRcEntries["audience_selection_enabled"] = "true";
 baseRcEntries["post_audience_selection_enabled"] = "true";
+baseRcEntries["reply_moment_photo_enabled"] = "true";
+baseRcEntries["reply_moment_video_enabled"] = "true";
+baseRcEntries["reply_prototype_enabled"] = "true";
+baseRcEntries["history_activity_reply_enabled"] = "true";
+baseRcEntries["moment_reply_enabled"] = "true";
+baseRcEntries["moment_photo_reply_enabled"] = "true";
+baseRcEntries["moment_video_reply_enabled"] = "true";
+baseRcEntries["reply_with_photo_enabled"] = "true";
+baseRcEntries["reply_with_video_enabled"] = "true";
+baseRcEntries["reply_with_camera_enabled"] = "true";
+baseRcEntries["reply_with_screen_recording_enabled"] = "true";
+baseRcEntries["screen_recording_reply_enabled"] = "true";
+baseRcEntries["conversations_enabled"] = "true";
+baseRcEntries["conversation_reactions"] = "true";
+baseRcEntries["chat_reactions_enabled"] = "true";
+baseRcEntries["chat_read_receipts"] = "true";
+baseRcEntries["chat_media_enabled"] = "true";
+baseRcEntries["chat_photo_enabled"] = "true";
+baseRcEntries["chat_video_enabled"] = "true";
+baseRcEntries["chat_camera_reply_enabled"] = "true";
+baseRcEntries["chat_screen_recording_enabled"] = "true";
+baseRcEntries["messages_integration"] = "true";
+baseRcEntries["notification_reply_body_visible"] = "true";
+baseRcEntries["video_sound_enabled"] = "true";
+baseRcEntries["hide_chat_button"] = "false";
 
 // Video 45s & Clean Camera Roll Video RC keys (camera, camera_roll, camera_config, live_photos được JSON-merge runtime).
 baseRcEntries["longer_camera_roll_videos_enabled"] = "true";
@@ -2557,7 +2582,10 @@ const TOMMM_FORCE_GATES = [
     "holiday_effects", "holiday_filters", "camera_theme",
     "locket_views", "long_captions", "remove_ads", "priority_support",
     "custom_widget_frames", "streak_recovery", "streak_reminders",
-    "profile_badge", "gold_badge", "locket_gold_badge", "user_badge", "badge", "unlimited_friends"
+    "profile_badge", "gold_badge", "locket_gold_badge", "user_badge", "badge", "unlimited_friends",
+    "reply_moment_photo", "reply_moment_video", "reply_prototype", "history_activity_reply",
+    "moment_reply", "reply_with_photo", "reply_with_video", "reply_with_camera",
+    "private_moment", "private_moments", "conversations", "chat_video", "chat_photo", "chat_media"
 ];
 baseRcEntries["overlay_dynamic_captions"] = JSON.stringify([
     "standard", "poll", "color_palette", "review", "quote", "breaking_news",
@@ -2573,7 +2601,7 @@ baseRcEntries["allows_custom_filters"] = "true";
 
 const locketRcJs = `// Tommm1207 Private - Firebase Remote Config (Tự động giữ Caption ngày lễ mới & Filter chính chủ Locket + Gộp bộ Caption mở rộng)
 (function() {
-var RC_VER = "118";
+var RC_VER = "119";
 var rcFinished = false;
 function finishOnce(res) {
     if (rcFinished) return;
@@ -2654,12 +2682,12 @@ var rcDiagInteresting = {};
 for (var di = 0; di < rcDiagAllKeys.length; di++) {
     var dk0 = rcDiagAllKeys[di];
     if (dk0 === "camera_filter_config" || dk0 === "overlay_items" || dk0 === "feature_gates" || dk0 === "upsell_features") continue;
-    if (/^(flag_|android_flag_|v2_refresh|navigation|liquid|beta|testflight|join_testflight|debug|purchases|zoom|camera|dazz|film|retro|lens|style|preset|live_photos|feature_gates_override|capture_classification|overlays_config|overlays_v2_config|paywall_config)/i.test(dk0)) {
+    if (/^(flag_|android_flag_|v2_refresh|navigation|liquid|beta|testflight|join_testflight|debug|purchases|zoom|camera|dazz|film|retro|lens|style|preset|live_photos|feature_gates_override|capture_classification|overlays_config|overlays_v2_config|paywall_config|reply|chat|conversation|private_moment|messages|history_activity)/i.test(dk0)) {
         rcDiagInteresting[dk0] = String(obj.entries[dk0] || "").slice(0, 360);
     }
 }
 for (var gk in liveGates) {
-    if (Object.prototype.hasOwnProperty.call(liveGates, gk) && !/disable|legacy|hide|kill|block|deprecat|suppress|ads|ad_|sentry|debug|log|limit|upsell|paywall|require|lock/i.test(gk) && /camera|timer|zoom|countdown|dazz|digi|retro|film|lens|preset|lut|color_filter|live_filter|analog|vintage|disposable|instant|vhs|fisheye|capture_mode|capture_style|style|shader|point_and_shoot|daydream|bubblegum|lofi|noir|golden_hour|laptop|atlas/i.test(gk)) {
+    if (Object.prototype.hasOwnProperty.call(liveGates, gk) && !/disable|legacy|hide|kill|block|deprecat|suppress|ads|ad_|sentry|debug|log|limit|upsell|paywall|require|lock/i.test(gk) && /camera|timer|zoom|countdown|dazz|digi|retro|film|lens|preset|lut|color_filter|live_filter|analog|vintage|disposable|instant|vhs|fisheye|capture_mode|capture_style|style|shader|point_and_shoot|daydream|bubblegum|lofi|noir|golden_hour|laptop|atlas|reply_moment|reply_with|moment_reply|private_moment|conversation|history_activity_reply|chat_video|chat_photo|chat_media/i.test(gk)) {
         var gv = liveGates[gk];
         if (gv === "disabled" || gv === "off" || gv === false) liveGates[gk] = "enabled";
     }
@@ -2695,7 +2723,7 @@ obj.entries["upsell_features"] = JSON.stringify(liveUpsell);
 
 // Tự động bật các key dương tính top-level nếu server trả false/disabled cho camera/timer/zoom/preset/lut/dazz/retro/lens
 for (var ek in obj.entries) {
-    if (Object.prototype.hasOwnProperty.call(obj.entries, ek) && !/disable|legacy|hide|kill|block|deprecat|suppress|ads|ad_|sentry|debug|log|limit|upsell|paywall|require|lock/i.test(ek) && /camera|timer|zoom|countdown|dazz|digi|retro|film|lens|preset|lut|color_filter|live_filter|analog|vintage|disposable|instant|vhs|fisheye|capture_mode|capture_style|style|shader|point_and_shoot|daydream|bubblegum|lofi|noir|golden_hour|laptop|atlas/i.test(ek)) {
+    if (Object.prototype.hasOwnProperty.call(obj.entries, ek) && !/disable|legacy|hide|kill|block|deprecat|suppress|ads|ad_|sentry|debug|log|limit|upsell|paywall|require|lock/i.test(ek) && /camera|timer|zoom|countdown|dazz|digi|retro|film|lens|preset|lut|color_filter|live_filter|analog|vintage|disposable|instant|vhs|fisheye|capture_mode|capture_style|style|shader|point_and_shoot|daydream|bubblegum|lofi|noir|golden_hour|laptop|atlas|reply_moment|reply_with|moment_reply|private_moment|conversation|history_activity_reply|chat_video|chat_photo|chat_media/i.test(ek)) {
         if (obj.entries[ek] === "false") obj.entries[ek] = "true";
         else if (obj.entries[ek] === "disabled") obj.entries[ek] = "enabled";
     }
