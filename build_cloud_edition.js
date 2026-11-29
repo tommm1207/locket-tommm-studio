@@ -2180,6 +2180,9 @@ const compactLutFilters = [];
 const lutIds = [];
 
 const photoboothIds = [
+    "pb_tra_sua_boba", "pb_korea_film_scrapbook", "pb_kawaii_pink_4photo", "pb_lavender_moonlight",
+    "pb_sweet_day_pastel", "pb_sunny_mood", "pb_photoism_noir", "pb_digicam_y2k_2000s",
+    "pb_glossy_chinese_red", "pb_matcha_cream_4cut",
     "photobooth_4cut", "photobooth_cute", "frame_berry_days", "frame_happy_snap", "frame_sky_diary",
     "pb_holo_4cut", "pb_scrapbook_ripped_4cut", "pb_ripped_paper_4cut", "pb_denim_ripped_2x2",
     "pb_cortis_4cut", "pb_cortis_v1", "pb_cortis_v2", "pb_ech_xanh", "pb_galaxy",
@@ -2240,7 +2243,17 @@ const nmFrameMeta = {
     nm_boi_do_hay_den: { name: "Hôm Nay Đỏ Hay Đen?", colors: ["#450A0A", "#FACC15"], emoji: "🎴", sfSymbol: "sparkles" },
     nm_boi_duyen_tinh: { name: "Đường Tình Duyên", colors: ["#831843", "#F9A8D4"], emoji: "💘", sfSymbol: "heart.fill" },
     nm_boi_nay_nen_an_gi: { name: "Nay Nên Ăn Gì?", colors: ["#78350F", "#FBBF24"], emoji: "🍜", sfSymbol: "fork.knife" },
-    nm_boi_xem_que: { name: "Xem Quẻ Hôm Nay", colors: ["#2E1065", "#C084FC"], emoji: "🔮", sfSymbol: "moon.stars.fill" }
+    nm_boi_xem_que: { name: "Xem Quẻ Hôm Nay", colors: ["#2E1065", "#C084FC"], emoji: "🔮", sfSymbol: "moon.stars.fill" },
+    pb_tra_sua_boba: { name: "Trà Sữa Boba 4-Cut", colors: ["#F5E5CC", "#78350F"], emoji: "🧋", sfSymbol: "square.grid.2x2" },
+    pb_korea_film_scrapbook: { name: "Korea Film 35mm", colors: ["#18181B", "#F59E0B"], emoji: "🎞️", sfSymbol: "square.grid.2x2" },
+    pb_kawaii_pink_4photo: { name: "Kawaii Pink 4-Photo", colors: ["#FDE2ED", "#EC4899"], emoji: "🎀", sfSymbol: "square.grid.2x2" },
+    pb_lavender_moonlight: { name: "Lavender Moonlight", colors: ["#E0D6FF", "#7C3AED"], emoji: "🌙", sfSymbol: "square.grid.2x2" },
+    pb_sweet_day_pastel: { name: "Sweet Day Pastel", colors: ["#FEF3D4", "#F43F5E"], emoji: "🍓", sfSymbol: "square.grid.2x2" },
+    pb_sunny_mood: { name: "Sunny Mood 4-Cut", colors: ["#BAE6FD", "#0284C7"], emoji: "☁️", sfSymbol: "square.grid.2x2" },
+    pb_photoism_noir: { name: "Photoism Noir", colors: ["#111827", "#E5E7EB"], emoji: "🖤", sfSymbol: "square.grid.2x2" },
+    pb_digicam_y2k_2000s: { name: "DigiCam Y2K 2000s", colors: ["#E2E8F0", "#38BDF8"], emoji: "💿", sfSymbol: "square.grid.2x2" },
+    pb_glossy_chinese_red: { name: "Đỏ Vàng Phồn Hoa", colors: ["#991B1B", "#FACC15"], emoji: "🏮", sfSymbol: "square.grid.2x2" },
+    pb_matcha_cream_4cut: { name: "Matcha Cream 4-Cut", colors: ["#DCF5D6", "#16A34A"], emoji: "🍵", sfSymbol: "square.grid.2x2" }
 };
 const nmFrameIds = Object.keys(nmFrameMeta);
 
@@ -2337,6 +2350,9 @@ const customFrameGroups = [
     { id: "group_weekday_depth", title: { en: "📅 Thứ Ngày & Giờ", vi: "📅 Thứ Ngày & Giờ" }, filter_ids: ["clock_weekday_overlay", "weekday_depth", "weekday_depth_en", "weekday_depth_zh", "weekday_depth_tw", "weekday_depth_ja", "weekday_depth_ko", "weekday_depth_es", "weekday_depth_fr", "weekday_depth_de"] },
     { id: "group_fx_stickers", title: { en: "🫧 Sticker & Thời Tiết Trước Mặt", vi: "🫧 Sticker & Thời Tiết Trước Mặt" }, filter_ids: ["fx_ca_cute", "fx_mua_roi", "fx_giot_nuoc", "fx_giot_nuoc_ro", "fx_bong_bong", "fx_canh_hoa", "fx_tuyet_roi", "fx_sticker_doodle", "fx_cau_vong", "fx_buom_xinh", "fx_sao_lap_lanh"] },
     { id: "group_ai_seasons", title: { en: "🍂 AI Bốn Mùa", vi: "🍂 AI Bốn Mùa" }, filter_ids: ["ai_mua_xuan", "ai_mua_he", "ai_mua_thu", "ai_mua_dong"] },
+    { id: "group_retro_lut", title: { en: "📷 Máy Ảnh Retro & Màu Film", vi: "📷 Máy Ảnh Retro & Màu Film" }, filter_ids: ["cctv_camera", "dazz_cpm35", "dazz_classic_u", "dazz_fqs", "dazz_inst_c", "dazz_grd", "warp_fisheye_dazz", "warp_fisheye", "lut_kodak_portra", "lut_fuji_superia", "lut_kodak_gold", "lut_cinestill_800t", "lut_kodak_am", "lut_fuji_chrome", "lut_vintage", "nm_nau_co_dien", "nm_dem_xanh", "nm_film_35mm", "nm_xam_matte"] },
+    { id: "group_beauty_lut", title: { en: "🌸 Làm Đẹp & Tone Da", vi: "🌸 Làm Đẹp & Tone Da" }, filter_ids: ["portrait_bokeh", "lut_iphone_beauty", "lut_film_han", "lut_trang_sua", "lut_phim_nhat", "lut_hong_dao", "lut_matcha", "lut_ulzzang_pink", "lut_nang_ban_mai", "lut_tone_lanh", "lut_kem_bo"] },
+    { id: "group_photobooth", title: { en: "📸 Photobooth 4 Ô & Gen Z", vi: "📸 Photobooth 4 Ô & Gen Z" }, filter_ids: photoboothIds },
     { id: "group_hot_ai_3d", title: { en: "Hiệu Ứng AI 3D Hot 🔥", vi: "Hiệu Ứng AI 3D Hot 🔥" }, filter_ids: aiHotIds },
     { id: "group_meme_ai", title: { en: "😂 Meme Giải Trí", vi: "😂 Meme Giải Trí" }, filter_ids: ["ai_cong_chua_phong_tro", "ai_hoang_tu_ktx", "ai_lop_truong", "ai_di_phu_ho", "ai_ve_que_nuoi_ca"] },
     { id: "group_trend_ai", title: { en: "🔥 Trend Hot Mạng Xã Hội", vi: "🔥 Trend Hot Mạng Xã Hội" }, filter_ids: ["ai_figure_1_7", "ai_action_figure_box", "ai_lego_figure", "ai_cartoon_3d", "ai_polaroid_string"] },
@@ -2345,15 +2361,12 @@ const customFrameGroups = [
     { id: "group_luxury_ai", title: { en: "👑 Tổng Tài & Phú Bà", vi: "👑 Tổng Tài & Phú Bà" }, filter_ids: ["ai_tong_tai", "ai_phu_ba", "ai_thieu_gia", "ai_du_thuyen", "ai_old_money"] },
     { id: "group_beauty_ai", title: { en: "💖 Xinh Lung Linh & Hóa Trang", vi: "💖 Xinh Lung Linh & Hóa Trang" }, filter_ids: ["ai_makeup_idol", "ai_trang_diem_duyen", "ai_doi_kieu_toc", "ai_doi_mau_toc", "ai_cosplay_wibu", "ai_hau_gai", "ai_hoang_thuong", "ai_idol_kpop"] },
     { id: "group_warp_fun", title: { en: "🤪 Hiệu Ứng Méo Mặt & Mắt Cá", vi: "🤪 Hiệu Ứng Méo Mặt & Mắt Cá" }, filter_ids: ["triple_clone", "warp_fisheye", "warp_fisheye_dazz", "warp_big_head", "warp_tiny_face", "warp_alien_vline", "warp_hamster", "warp_bug_eyes", "warp_wide_mouth", "warp_chubby", "warp_gigachad", "warp_swirl", "warp_melt"] },
-    { id: "group_retro_lut", title: { en: "📷 Máy Ảnh Retro & Màu Film", vi: "📷 Máy Ảnh Retro & Màu Film" }, filter_ids: ["cctv_camera", "nm_nau_co_dien", "nm_dem_xanh", "nm_film_35mm", "nm_xam_matte", "dazz_cpm35", "dazz_classic_u", "dazz_fqs", "dazz_inst_c", "dazz_grd", "warp_fisheye_dazz", "warp_fisheye", "lut_kodak_portra", "lut_fuji_superia", "lut_kodak_gold", "lut_cinestill_800t", "lut_kodak_am", "lut_fuji_chrome", "lut_vintage"] },
-    { id: "group_beauty_lut", title: { en: "🌸 Làm Đẹp & Tone Da", vi: "🌸 Làm Đẹp & Tone Da" }, filter_ids: ["portrait_bokeh", "lut_iphone_beauty", "lut_film_han", "lut_trang_sua", "lut_phim_nhat", "lut_hong_dao", "lut_matcha", "lut_ulzzang_pink", "lut_nang_ban_mai", "lut_tone_lanh", "lut_kem_bo"] },
     { id: "group_nm_cdm", title: { en: "💬 Cư Dân Mạng Nói Gì", vi: "💬 Cư Dân Mạng Nói Gì" }, filter_ids: ["nm_son_tung_mtp", "nm_ronaldo_siuuu", "nm_phai_luon_tu_te", "nm_chi_can_mot_vet_xuoc", "nm_trend_tic_toc", "nm_ai_cho_xinh_vay", "nm_tam_cuoi_dang_dang"] },
     { id: "group_nm_khung_hot", title: { en: "🖼️ Khung Viền Hot Trend", vi: "🖼️ Khung Viền Hot Trend" }, filter_ids: ["nm_dia_than_classic", "nm_dia_than_hong", "nm_locket_camera", "nm_spotify_pc", "nm_spotify_hong", "nm_fuji_film", "nm_polaroid_vintage", "nm_soulmate", "nm_love_postcard"] },
     { id: "group_nm_trend_hot", title: { en: "🔥 Trend Hot", vi: "🔥 Trend Hot" }, filter_ids: ["nm_gay_meter", "nm_chua_som", "nm_bang_tin_khan", "nm_ve_gui_xe", "nm_vo_hoc_sinh", "nm_giao_vien_cham_bai", "nm_nhiem_vu_hom_nay", "nm_hoa_don_di_choi"] },
     { id: "group_nm_tam_trang", title: { en: "😏 Tâm Trạng & Cà Khịa", vi: "😏 Tâm Trạng & Cà Khịa" }, filter_ids: ["nm_khong_can_ai_duyet", "nm_ban_la_gi", "nm_ong_troi_that_bat_cong", "nm_yeu_giau_chu_co_phai", "nm_me_con_em_don_anh_ve"] },
     { id: "group_nm_rap_xiec", title: { en: "🤡 Rạp Xiếc Trung Ương", vi: "🤡 Rạp Xiếc Trung Ương" }, filter_ids: ["nm_meo_meme", "nm_faker", "nm_hai_trai_cay", "nm_mona_lisa"] },
     { id: "group_nm_boba", title: { en: "🎄 Giáng Sinh & Bộ Ba Bá Đạo", vi: "🎄 Giáng Sinh & Bộ Ba Bá Đạo" }, filter_ids: ["nm_giang_sinh_len_am", "nm_giang_sinh_tuan_loc", "nm_giang_sinh_selfie", "nm_ho_ho_ho", "nm_chung_minh_la_ban"] },
-    { id: "group_photobooth", title: { en: "Khung & Photobooth 📸", vi: "Khung & Photobooth 📸" }, filter_ids: photoboothIds },
     { id: "group_frames", title: { en: "Khung Viền & Hot Trend 🖼️", vi: "Khung Viền & Hot Trend 🖼️" }, filter_ids: singleFrameIds }
 ];
 const frameOnlyIds = photoboothIds.concat(singleFrameIds, nmFrameIds);
@@ -2501,7 +2514,7 @@ baseRcEntries["allows_custom_filters"] = "true";
 
 const locketRcJs = `// Tommm1207 Private - Firebase Remote Config (Tự động giữ Caption ngày lễ mới & Filter chính chủ Locket + Gộp bộ Caption mở rộng)
 (function() {
-var RC_VER = "115";
+var RC_VER = "116";
 var rcFinished = false;
 function finishOnce(res) {
     if (rcFinished) return;
@@ -2984,12 +2997,12 @@ for (var cl = 0; cl < CUSTOM_LUT_SPECS.length; cl++) {
 for (var cf = 0; cf < CUSTOM_FRAME_SPECS.length; cf++) {
     var sp = CUSTOM_FRAME_SPECS[cf];
     var is4 = sp[4] === 1;
-    var cfIconUrl = (sp[0].indexOf("nm_") === 0 || sp[0].indexOf("fx_") === 0) ? (F2BASE + sp[0] + ".png?v=22") : (FBASE + sp[0] + ".png");
+    var cfIconUrl = (sp[0].indexOf("nm_") === 0 || sp[0].indexOf("fx_") === 0) ? (F2BASE + sp[0] + ".png?v=23") : (FBASE + sp[0] + ".png");
     pushCustomFilter(sp[0], sp[1], sp[2], sp[3], cfIconUrl, is4 ? "square.grid.2x2" : "photo.on.rectangle", is4 ? "📸" : "🖼️");
 }
 for (var cv = 0; cv < CUSTOM_V2_SPECS.length; cv++) {
     var vp = CUSTOM_V2_SPECS[cv];
-    pushCustomFilter(vp[0], vp[1], vp[2], vp[3], F2BASE + vp[0] + ".png?v=22", vp[4], vp[5]);
+    pushCustomFilter(vp[0], vp[1], vp[2], vp[3], F2BASE + vp[0] + ".png?v=23", vp[4], vp[5]);
 }
 pushCustomFilter("weekday_depth", "Thứ Sau Chủ Thể (VI)", "#243B53", "#FFFFFF", FBASE + "weekday_depth.png", "calendar", "🇻🇳");
 pushCustomFilter("weekday_depth_en", "Day Depth (EN)", "#1E3A8A", "#60A5FA", FBASE + "weekday_depth_en.png?v=4", "calendar", "🇬🇧");
