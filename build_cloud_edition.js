@@ -2511,9 +2511,13 @@ const customFrameIds = [
     "warp_big_head", "ai_cong_chua_phong_tro"
 ].concat(aiHotIds.slice(0, 4), photoboothIds.slice(0, 4));
 
+const NEWS_REDESIGNED_IDS = new Set([
+    "pb_bao_thoi_su_4cut", "pb_nhat_bao_vn_4cut", "pb_breaking_news_4cut",
+    "pb_vogue_news_4cut", "pb_bao_trang_nhat_1cut", "pb_nhat_bao_retro_1cut"
+]);
 const customRemoteFilters = frameOnlyIds.map(id => {
     const src = filterMetaById.get(id) || nmFrameMeta[id] || {};
-    const cloudUrl = `${ghRawBase}/assets/frames/${id}.png${id.startsWith("tinh_") ? "?v=24" : ""}`;
+    const cloudUrl = `${ghRawBase}/assets/frames/${id}.png${(id.startsWith("tinh_") || NEWS_REDESIGNED_IDS.has(id)) ? "?v=25" : ""}`;
     const is4Cut = !!(framesManifest[id] && framesManifest[id].is4Cut);
     return {
         uid: id,
@@ -2649,7 +2653,7 @@ baseRcEntries["allows_custom_filters"] = "true";
 
 const locketRcJs = `// Tommm1207 Private - Firebase Remote Config (Tự động giữ Caption ngày lễ mới & Filter chính chủ Locket + Gộp bộ Caption mở rộng)
 (function() {
-var RC_VER = "125";
+var RC_VER = "126";
 var rcFinished = false;
 function finishOnce(res) {
     if (rcFinished) return;
@@ -3137,7 +3141,7 @@ for (var cl = 0; cl < CUSTOM_LUT_SPECS.length; cl++) {
 for (var cf = 0; cf < CUSTOM_FRAME_SPECS.length; cf++) {
     var sp = CUSTOM_FRAME_SPECS[cf];
     var is4 = sp[4] === 1;
-    var cfIconUrl = (sp[0].indexOf("nm_") === 0 || sp[0].indexOf("fx_") === 0) ? (F2BASE + sp[0] + ".png?v=23") : (FBASE + sp[0] + ".png" + (sp[0].indexOf("tinh_") === 0 ? "?v=24" : ""));
+    var cfIconUrl = (sp[0].indexOf("nm_") === 0 || sp[0].indexOf("fx_") === 0) ? (F2BASE + sp[0] + ".png?v=23") : (FBASE + sp[0] + ".png" + ((sp[0].indexOf("tinh_") === 0 || sp[0].indexOf("pb_bao_") === 0 || sp[0].indexOf("pb_nhat_bao_") === 0 || sp[0] === "pb_breaking_news_4cut" || sp[0] === "pb_vogue_news_4cut") ? "?v=25" : ""));
     pushCustomFilter(sp[0], sp[1], sp[2], sp[3], cfIconUrl, is4 ? "square.grid.2x2" : "photo.on.rectangle", is4 ? "📸" : "🖼️");
 }
 for (var cv = 0; cv < CUSTOM_V2_SPECS.length; cv++) {

@@ -74,29 +74,40 @@ def load_font(candidates, size):
     return ImageFont.load_default()
 
 
-FONT_SERIF_BOLD = ["timesbd.ttf", "georgiab.ttf", "cambriab.ttf"]
+FONT_SERIF_BOLD = ["timesbd.ttf", "cambriab.ttf"]
+FONT_SERIF_ITALIC = ["timesi.ttf", "cambriai.ttf"]
+FONT_SERIF = ["times.ttf", "cambria.ttf"]
 FONT_SANS_BOLD = ["segoeuib.ttf", "arialbd.ttf", "tahomabd.ttf"]
 FONT_SANS = ["segoeui.ttf", "arial.ttf", "tahoma.ttf"]
 FONT_MONO_BOLD = ["consolab.ttf", "courbd.ttf", "segoeuib.ttf"]
+FONT_MONO = ["consola.ttf", "cour.ttf", "segoeui.ttf"]
 
 
-def add_paper_grain(img, rng_seed=42, strength=6):
+def mix_color(c1, c2, t):
+    return tuple(int(round(c1[i] * (1.0 - t) + c2[i] * t)) for i in range(len(c1)))
+
+
+def add_paper_grain(img, rng_seed=42, strength=4):
     rng = random.Random(rng_seed)
     px = img.load()
     w, h = img.size
-    for y in range(0, h, 2):
-        for x in range(0, w, 2):
+    for y in range(h):
+        for x in range(w):
             r, g, b, a = px[x, y]
             if a == 0:
                 continue
             d = rng.randint(-strength, strength)
-            nr = max(0, min(255, r + d))
-            ng = max(0, min(255, g + d))
-            nb = max(0, min(255, b + d))
-            for dx in range(2):
-                for dy in range(2):
-                    if x + dx < w and y + dy < h:
-                        px[x + dx, y + dy] = (nr, ng, nb, a)
+            # Subtle warm paper vignette near outer edges
+            dx = abs(x - w / 2.0) / (w / 2.0)
+            dy = abs(y - h / 2.0) / (h / 2.0)
+            edge = max(0.0, (dx * dx + dy * dy) * 0.5 - 0.35)
+            v = int(edge * 10)
+            px[x, y] = (
+                max(0, min(255, r + d - v)),
+                max(0, min(255, g + d - v)),
+                max(0, min(255, b + d - int(v * 1.15))),
+                a,
+            )
 
 
 def punch_windows(img, windows, radius=8, border_color=None, border_width=2):
@@ -139,106 +150,109 @@ def make_newspaper_4cut(
     paper_bg, ink, accent, title, subtitle, footer, header_dark=False, seed=10
 ):
     img = Image.new("RGBA", (SIZE, SIZE), paper_bg)
-    add_paper_grain(img, rng_seed=seed, strength=6)
+    add_paper_grain(img, rng_seed=seed, strength=3)
     draw = ImageDraw.Draw(img)
 
-    draw.rectangle([10, 10, SIZE - 11, SIZE - 11], outline=ink, width=2)
-    draw.rectangle([15, 15, SIZE - 16, SIZE - 16], outline=ink, width=1)
+    soft_ink = (ink[0], ink[1], ink[2], 95)
+    muted_ink = (ink[0], ink[1], ink[2], 170)
+    m = 26
 
     if header_dark:
-        draw.rectangle([18, 18, SIZE - 19, 64], fill=ink)
-        f_title = load_font(FONT_SERIF_BOLD, 25)
-        f_sub = load_font(FONT_MONO_BOLD, 10)
-        draw_centered_text(draw, SIZE / 2, 22, title, f_title, paper_bg)
-        draw_centered_text(draw, SIZE / 2, 49, subtitle, f_sub, accent)
+        draw.rectangle([m, 16, SIZE - m, 58], fill=ink)
+        f_title = load_font(FONT_SERIF_BOLD, 23)
+        f_sub = load_font(FONT_MONO, 9)
+        draw_centered_text(draw, SIZE / 2, 20, title, f_title, paper_bg)
+        draw_centered_text(draw, SIZE / 2, 45, subtitle, f_sub, (220, 220, 220, 230))
+        draw.line([m, 64, SIZE - m, 64], fill=soft_ink, width=1)
     else:
-        f_title = load_font(FONT_SERIF_BOLD, 27)
-        f_sub = load_font(FONT_SANS_BOLD, 10)
-        draw_centered_text(draw, SIZE / 2, 21, title, f_title, ink)
-        draw.line([24, 49, SIZE - 25, 49], fill=ink, width=1)
+        draw.line([m, 16, SIZE - m, 16], fill=ink, width=2)
+        f_title = load_font(FONT_SERIF_BOLD, 25)
+        f_sub = load_font(FONT_SERIF_ITALIC, 10)
+        draw_centered_text(draw, SIZE / 2, 20, title, f_title, ink)
+        draw.line([m, 49, SIZE - m, 49], fill=soft_ink, width=1)
         draw_centered_text(draw, SIZE / 2, 52, subtitle, f_sub, accent)
-        draw.line([24, 65, SIZE - 25, 65], fill=ink, width=2)
+        draw.line([m, 66, SIZE - m, 66], fill=ink, width=1)
 
-    draw.line([SIZE // 2, 72, SIZE // 2, 444], fill=ink, width=1)
-    draw.line([28, 258, SIZE - 29, 258], fill=ink, width=1)
+    # Hairline editorial grid & minimal frame index numbers
+    draw.line([SIZE // 2, 74, SIZE // 2, 442], fill=soft_ink, width=1)
+    draw.line([m, 258, SIZE - m, 258], fill=soft_ink, width=1)
+    f_idx = load_font(FONT_MONO, 8)
+    draw_left_text(draw, 14, 74, "01", f_idx, muted_ink)
+    draw_left_text(draw, SIZE - 22, 74, "02", f_idx, muted_ink)
+    draw_left_text(draw, 14, 268, "03", f_idx, muted_ink)
+    draw_left_text(draw, SIZE - 22, 268, "04", f_idx, muted_ink)
 
-    draw.line([24, 452, SIZE - 25, 452], fill=ink, width=2)
-    f_foot = load_font(FONT_SERIF_BOLD, 12)
-    f_micro = load_font(FONT_SANS, 9)
-    draw_centered_text(draw, SIZE / 2, 460, footer, f_foot, ink)
+    # Editorial footer: hairline rule, italic pull-quote, minimal typographic issue & barcode
+    draw.line([m, 452, SIZE - m, 452], fill=ink, width=1)
+    f_foot = load_font(FONT_SERIF_ITALIC, 12)
+    f_micro = load_font(FONT_MONO, 8)
+    draw_centered_text(draw, SIZE / 2, 459, footer, f_foot, ink)
     draw_centered_text(
         draw,
         SIZE / 2,
         478,
-        "PHÁT HÀNH SÁNG NAY  •  BẢN TIN ẢNH ĐỘC QUYỀN  •  GIÁ 5.000Đ",
+        "EDITION 2026  •  EDITORIAL PHOTOBOOTH ARCHIVE",
         f_micro,
-        accent,
+        muted_ink,
     )
 
-    draw.rounded_rectangle([24, 458, 72, 490], radius=3, outline=accent, width=1)
-    f_st = load_font(FONT_MONO_BOLD, 9)
-    draw_centered_text(draw, 48, 465, "VOL.26", f_st, accent)
-    draw_centered_text(draw, 48, 476, "NO.01", f_st, ink)
+    draw_left_text(draw, m, 463, "VOL. 26", load_font(FONT_MONO_BOLD, 8), accent)
+    draw_left_text(draw, m, 476, "NO. 01", f_micro, muted_ink)
 
-    bx = SIZE - 70
-    widths = [2, 1, 3, 1, 2, 2, 1, 3, 1, 2, 1, 2, 3, 1, 2]
+    bx = SIZE - m - 38
+    widths = [2, 1, 2, 1, 3, 1, 2, 1, 2, 2, 1, 3, 1, 2]
     cx = bx
     for idx, bw in enumerate(widths):
         if idx % 2 == 0:
-            draw.rectangle([cx, 458, cx + bw, 488], fill=ink)
+            draw.rectangle([cx, 462, cx + bw, 486], fill=muted_ink)
         cx += bw + 1
 
-    punch_windows(img, WIN_NEWS_4CUT, radius=4, border_color=ink, border_width=2)
+    punch_windows(img, WIN_NEWS_4CUT, radius=2, border_color=soft_ink, border_width=1)
     return img
 
 
 def make_newspaper_1cut(
-    paper_bg, ink, accent, title, headline, footer, stamp_text="HOT", seed=30
+    paper_bg, ink, accent, title, headline, footer, stamp_text="SPECIAL", seed=30
 ):
     img = Image.new("RGBA", (SIZE, SIZE), paper_bg)
-    add_paper_grain(img, rng_seed=seed, strength=7)
+    add_paper_grain(img, rng_seed=seed, strength=4)
     draw = ImageDraw.Draw(img)
 
-    draw.rectangle([10, 10, SIZE - 11, SIZE - 11], outline=ink, width=2)
-    draw.rectangle([15, 15, SIZE - 16, SIZE - 16], outline=ink, width=1)
+    soft_ink = (ink[0], ink[1], ink[2], 95)
+    muted_ink = (ink[0], ink[1], ink[2], 170)
+    m = 28
 
-    f_title = load_font(FONT_SERIF_BOLD, 27)
-    f_meta = load_font(FONT_MONO_BOLD, 10)
-    f_head = load_font(FONT_SERIF_BOLD, 18)
+    # Top micro editorial bar
+    f_micro = load_font(FONT_MONO, 9)
+    draw_left_text(draw, m, 16, "EDITION 2026  •  VIỆT NAM", f_micro, muted_ink)
+    tw_tag = draw.textbbox((0, 0), stamp_text, font=load_font(FONT_MONO_BOLD, 9))[2]
+    draw_left_text(draw, SIZE - m - tw_tag, 16, stamp_text, load_font(FONT_MONO_BOLD, 9), accent)
+    draw.line([m, 30, SIZE - m, 30], fill=ink, width=2)
 
-    draw_centered_text(draw, (SIZE - 68) / 2, 23, title, f_title, ink)
-    draw.line([24, 57, SIZE - 25, 57], fill=ink, width=2)
+    # Masthead
+    f_title = load_font(FONT_SERIF_BOLD, 28)
+    draw_centered_text(draw, SIZE / 2, 36, title, f_title, ink)
+    draw.line([m, 71, SIZE - m, 71], fill=soft_ink, width=1)
+
+    # Italic editorial headline
+    f_head = load_font(FONT_SERIF_ITALIC, 15)
+    draw_centered_text(draw, SIZE / 2, 82, headline, f_head, accent)
+    draw.line([m, 108, SIZE - m, 108], fill=ink, width=1)
+
+    # Bottom editorial caption
+    draw.line([m, 452, SIZE - m, 452], fill=ink, width=1)
+    f_foot = load_font(FONT_SERIF_ITALIC, 13)
+    draw_centered_text(draw, SIZE / 2, 460, footer, f_foot, ink)
     draw_centered_text(
         draw,
         SIZE / 2,
-        61,
-        "THỨ BẢY, NĂM 2026   •   PHIÊN BẢN ĐẶC BIỆT   •   VIỆT NAM",
-        f_meta,
-        ink,
-    )
-    draw.line([24, 76, SIZE - 25, 76], fill=ink, width=1)
-    draw_centered_text(draw, SIZE / 2, 84, headline, f_head, accent)
-    draw.line([24, 112, SIZE - 25, 112], fill=ink, width=2)
-
-    draw.rounded_rectangle([SIZE - 88, 22, SIZE - 24, 48], radius=4, fill=accent)
-    draw_centered_text(
-        draw, SIZE - 56, 29, stamp_text, load_font(FONT_SANS_BOLD, 12), paper_bg
+        481,
+        "FIG. 01   •   DAILY EDITORIAL ARCHIVE",
+        load_font(FONT_MONO, 8),
+        muted_ink,
     )
 
-    draw.line([24, 450, SIZE - 25, 450], fill=ink, width=2)
-    f_foot = load_font(FONT_SERIF_BOLD, 14)
-    f_sub = load_font(FONT_SANS, 10)
-    draw_centered_text(draw, SIZE / 2, 458, footer, f_foot, ink)
-    draw_centered_text(
-        draw,
-        SIZE / 2,
-        479,
-        "Khoảnh khắc lên trang nhất toàn quốc  •  Locket Daily Editorial Archive",
-        f_sub,
-        ink,
-    )
-
-    punch_windows(img, WIN_NEWS_1CUT, radius=4, border_color=ink, border_width=2)
+    punch_windows(img, WIN_NEWS_1CUT, radius=2, border_color=soft_ink, border_width=1)
     return img
 
 
@@ -287,6 +301,26 @@ def make_tilted_stamp(art_img, out_w, out_h, angle_deg, border_col=(255, 252, 24
     return canvas
 
 
+def draw_postmark_stamp(img, cx, cy, plate, accent_color):
+    """Draw a subtle circular archival postal cancellation stamp in the bottom-right corner."""
+    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    stamp_col = (accent_color[0], accent_color[1], accent_color[2], 115)
+    r_outer = 24
+    r_inner = 18
+    d.ellipse([cx - r_outer, cy - r_outer, cx + r_outer, cy + r_outer], outline=stamp_col, width=1)
+    d.ellipse([cx - r_inner, cy - r_inner, cx + r_inner, cy + r_inner], outline=stamp_col, width=1)
+    f_sm = load_font(FONT_MONO_BOLD, 7)
+    f_md = load_font(FONT_MONO_BOLD, 9)
+    draw_centered_text(d, cx, cy - 14, "VN POST", f_sm, stamp_col)
+    draw_centered_text(d, cx, cy - 4, plate.split("-")[0], f_md, stamp_col)
+    draw_centered_text(d, cx, cy + 7, "2025", f_sm, stamp_col)
+    # Subtle cancellation wave lines to the left of the stamp
+    for dy in (-6, 0, 6):
+        d.line([cx - 56, cy + dy, cx - r_outer - 4, cy + dy], fill=(accent_color[0], accent_color[1], accent_color[2], 70), width=1)
+    img.alpha_composite(layer)
+
+
 def make_province_landmark_4cut(
     name,
     is_city,
@@ -302,90 +336,68 @@ def make_province_landmark_4cut(
     badge_fg,
     seed=300,
 ):
-    img = Image.new("RGBA", (SIZE, SIZE), bg_color)
-    add_paper_grain(img, rng_seed=seed, strength=5)
+    # Soft archival postcard paper (muted blend toward warm ivory so every province feels editorial)
+    paper_base = mix_color(bg_color, (248, 245, 238, 255), 0.65)
+    muted_accent = mix_color(accent_color, (72, 62, 54, 255), 0.25)
+    dark_ink = (32, 28, 24, 255)
+    sub_ink = (96, 88, 80, 255)
+    hairline = (muted_accent[0], muted_accent[1], muted_accent[2], 90)
+
+    img = Image.new("RGBA", (SIZE, SIZE), paper_base)
+    add_paper_grain(img, rng_seed=seed, strength=3)
     draw = ImageDraw.Draw(img)
 
-    # Outer double heritage card border
-    draw.rounded_rectangle([6, 6, SIZE - 7, SIZE - 7], radius=16, outline=accent_color, width=3)
-    draw.rounded_rectangle([12, 12, SIZE - 13, SIZE - 13], radius=12, outline=header_color, width=1)
+    # Single delicate hairline border & clean crosshairs
+    draw.rectangle([14, 14, SIZE - 15, SIZE - 15], outline=hairline, width=1)
+    draw.line([SIZE // 2, 102, SIZE // 2, 426], fill=hairline, width=1)
+    draw.line([30, 264, SIZE - 31, 264], fill=hairline, width=1)
 
-    # Top heritage banner card (right of top-left Polaroid landmark)
-    draw.rounded_rectangle([22, 16, SIZE - 22, 92], radius=12, fill=header_color, outline=accent_color, width=1)
+    # Clean 1px photo windows (no chunky rounded borders)
+    punch_windows(img, WIN_TINH_LANDMARK, radius=4, border_color=hairline, border_width=1)
 
-    # Bottom footer card
-    draw.rounded_rectangle([22, 434, SIZE - 22, 496], radius=10, fill=header_color, outline=accent_color, width=1)
+    # Single crisp landmark Polaroid (top-left only — no duplicate bottom-right image)
+    stamp_top = make_tilted_stamp(
+        art_tile,
+        108,
+        66,
+        angle_deg=-2.0,
+        border_col=(255, 253, 249, 255),
+        frame_col=(190, 180, 168, 255),
+    )
+    img.alpha_composite(stamp_top, (22, 16))
 
-    # Subtle divider lines & center diamond emblem between 2x2 windows
-    draw.line([SIZE // 2, 102, SIZE // 2, 426], fill=accent_color, width=1)
-    draw.line([30, 264, SIZE - 31, 264], fill=accent_color, width=1)
-    cx, cy = SIZE // 2, 264
-    draw.polygon([(cx, cy - 7), (cx + 7, cy), (cx, cy + 7), (cx - 7, cy)], fill=accent_color)
+    # Minimalist postal cancellation stamp (bottom-right)
+    draw_postmark_stamp(img, SIZE - 52, 466, plate, muted_accent)
 
-    # Punch photo windows FIRST before overlaying slightly overhanging corner Polaroid edges?
-    # Keep stamps strictly outside photo windows so 100% of user face cutouts stay crystal clear!
-    punch_windows(img, WIN_TINH_LANDMARK, radius=8, border_color=accent_color, border_width=2)
-
-    # Stamp 1 (Top-Left): Iconic Province Landmark Polaroid (114x70 art -> fits neatly in x=18..148, y=14..94)
-    stamp_top = make_tilted_stamp(art_tile, 114, 68, angle_deg=-2.5, frame_col=accent_color)
-    img.alpha_composite(stamp_top, (18, 12))
-
-    # Stamp 2 (Bottom-Right): Wide Horizon Strip of the Landmark (130x46 art -> fits cleanly in x=346..490, y=437..495)
-    aw, ah = art_tile.size
-    band_crop = art_tile.crop((0, int(ah * 0.22), aw, int(ah * 0.78)))
-    stamp_bot = make_tilted_stamp(band_crop, 130, 44, angle_deg=1.5, frame_col=accent_color)
-    img.alpha_composite(stamp_bot, (346, 437))
-
-    # Re-create Draw after compositing stamps so header/footer typography stays razor sharp
     draw = ImageDraw.Draw(img)
+    tx = 148
+    right_margin = SIZE - 28
 
-    tx = 152
-    right_margin = SIZE - 30
+    # Top kicker: understated tracked uppercase + plate number (no loud pill)
+    f_kicker = load_font(FONT_MONO, 9)
+    kicker = "CITY POSTCARD  •  VIỆT NAM" if is_city else "TRAVEL POSTCARD  •  VIỆT NAM"
+    draw_left_text(draw, tx, 24, kicker, f_kicker, muted_accent)
+    plate_str = f"NO. {plate}"
+    pw = draw.textbbox((0, 0), plate_str, font=f_kicker)[2]
+    draw_left_text(draw, right_margin - pw, 24, plate_str, f_kicker, sub_ink)
+    draw.line([tx, 38, right_margin, 38], fill=hairline, width=1)
 
-    # Top row inside header (y=21..39): Category badge + License Plate chip
-    f_tag = load_font(FONT_SANS_BOLD, 10)
-    tag_text = "THÀNH PHỐ TW • VN" if is_city else "TỈNH VIỆT NAM 2025"
-    tag_w = draw.textbbox((0, 0), tag_text, font=f_tag)[2] + 14
-    draw.rounded_rectangle([tx, 22, tx + tag_w, 39], radius=4, fill=accent_color)
-    draw_centered_text(draw, tx + tag_w / 2, 25, tag_text, f_tag, (255, 255, 255, 255))
-
-    # Plate pill on top-right
-    f_plate = load_font(FONT_MONO_BOLD, 12)
-    plate_str = f"BS: {plate}"
-    pw = draw.textbbox((0, 0), plate_str, font=f_plate)[2] + 14
-    draw.rounded_rectangle([right_margin - pw, 21, right_margin, 40], radius=5, fill=badge_bg, outline=accent_color, width=1)
-    draw_centered_text(draw, right_margin - pw / 2, 24, plate_str, f_plate, badge_fg)
-
-    # Middle header: Bold Province / City Name
+    # Editorial serif province/city title
     display_name = name.upper()
     name_size = 22 if len(display_name) <= 13 else 19
-    f_city = load_font(FONT_SANS_BOLD, name_size)
-    draw_left_text(draw, tx, 43, display_name, f_city, ink_color)
+    f_city = load_font(FONT_SERIF_BOLD, name_size)
+    draw_left_text(draw, tx, 44, display_name, f_city, dark_ink)
 
-    # Bottom header line: Merged info or Heritage tagline
-    f_merge = load_font(FONT_SANS_BOLD, 11)
-    draw_left_text(draw, tx, 71, merged_note, f_merge, accent_color)
+    # Concise italic serif subtitle
+    f_merge = load_font(FONT_SERIF_ITALIC, 11)
+    draw_left_text(draw, tx, 72, merged_note, f_merge, sub_ink)
 
-    # Footer left block (x=32..338)
-    f_land = load_font(FONT_SANS_BOLD, 13)
-    f_sub = load_font(FONT_SANS, 10)
-    draw_left_text(draw, 32, 444, landmark_label, f_land, ink_color)
-    draw_left_text(
-        draw,
-        32,
-        463,
-        "Sắp xếp 34 tỉnh, thành phố • Nghị quyết 202/2025/QH15",
-        f_sub,
-        accent_color,
-    )
-    draw_left_text(
-        draw,
-        32,
-        478,
-        "Locket Tomm Studio • Bộ Sưu Tập Địa Danh Việt Nam",
-        load_font(FONT_MONO_BOLD, 9),
-        ink_color,
-    )
+    # Clean editorial footer (bottom-left)
+    draw.line([28, 438, SIZE - 29, 438], fill=hairline, width=1)
+    f_land = load_font(FONT_SERIF_ITALIC, 13)
+    f_arch = load_font(FONT_MONO, 9)
+    draw_left_text(draw, 30, 449, landmark_label, f_land, dark_ink)
+    draw_left_text(draw, 30, 471, f"VIỆT NAM  •  {name.upper()}  •  ARCHIVE", f_arch, sub_ink)
 
     return img
 
