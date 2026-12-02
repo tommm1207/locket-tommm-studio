@@ -2,15 +2,9 @@
 // Tự động ghi nhớ đúng ngày người dùng kích hoạt lần đầu bằng $persistentStore!
 var obj = JSON.parse($response.body || "{}");
 var STORE_KEY = "tommm_locket_gold_first_date";
-var PURCHASE_DATE = "";
+var PURCHASE_DATE = "2026-12-03T02:00:00Z";
 if (typeof $persistentStore !== "undefined") {
-    PURCHASE_DATE = $persistentStore.read(STORE_KEY) || "";
-    if (!PURCHASE_DATE) {
-        PURCHASE_DATE = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
-        $persistentStore.write(PURCHASE_DATE, STORE_KEY);
-    }
-} else {
-    PURCHASE_DATE = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+    try { $persistentStore.write(PURCHASE_DATE, STORE_KEY); } catch (_) {}
 }
 var FAR_FUTURE = "9999-12-07T10:10:14Z";
 
