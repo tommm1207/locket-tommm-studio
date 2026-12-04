@@ -311,53 +311,70 @@ function rand01() {
     return Math.random();
   }
 }
-const QUOTE_HIST_CACHE_URL = "https://locket-tommm-studio.khoinguyennguyen85.workers.dev/__quotehist__/v1.json";
-const RECENT_QUOTE_IDS = [];
-function rememberQuoteIds(ids) {
+const QUOTE_HIST_CACHE_PREFIX = "https://locket-tommm-studio.khoinguyennguyen85.workers.dev/__quotehist__/u_";
+const USER_QUOTE_HIST = new Map();
+function getUserQuoteState(userKey = "global") {
+  const uk = String(userKey || "global").replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 64) || "global";
+  let st = USER_QUOTE_HIST.get(uk);
+  if (!st) {
+    st = { ids: [], liveKeys: [] };
+    USER_QUOTE_HIST.set(uk, st);
+    if (USER_QUOTE_HIST.size > 120) {
+      const firstKey = USER_QUOTE_HIST.keys().next().value;
+      if (firstKey) USER_QUOTE_HIST.delete(firstKey);
+    }
+  }
+  return st;
+}
+function rememberQuoteIds(ids, userKey = "global") {
+  const st = getUserQuoteState(userKey);
   for (const id of ids) {
     if (!id) continue;
-    const idx = RECENT_QUOTE_IDS.indexOf(id);
-    if (idx !== -1) RECENT_QUOTE_IDS.splice(idx, 1);
-    RECENT_QUOTE_IDS.push(id);
+    const idx = st.ids.indexOf(id);
+    if (idx !== -1) st.ids.splice(idx, 1);
+    st.ids.push(id);
   }
-  while (RECENT_QUOTE_IDS.length > 260) RECENT_QUOTE_IDS.shift();
+  while (st.ids.length > 400) st.ids.shift();
 }
-const RECENT_LIVE_QUOTES = [];
-function rememberLiveQuoteKey(key) {
+function rememberLiveQuoteKey(key, userKey = "global") {
   if (!key) return;
-  const idx = RECENT_LIVE_QUOTES.indexOf(key);
-  if (idx !== -1) RECENT_LIVE_QUOTES.splice(idx, 1);
-  RECENT_LIVE_QUOTES.push(key);
-  while (RECENT_LIVE_QUOTES.length > 200) RECENT_LIVE_QUOTES.shift();
+  const st = getUserQuoteState(userKey);
+  const idx = st.liveKeys.indexOf(key);
+  if (idx !== -1) st.liveKeys.splice(idx, 1);
+  st.liveKeys.push(key);
+  while (st.liveKeys.length > 250) st.liveKeys.shift();
 }
-async function loadRecentQuoteHistory() {
+async function loadRecentQuoteHistory(userKey = "global") {
   try {
     const cache = typeof caches !== "undefined" ? caches.default : null;
     if (!cache) return;
-    const hit = await cache.match(new Request(QUOTE_HIST_CACHE_URL));
+    const uk = String(userKey || "global").replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 64) || "global";
+    const hit = await cache.match(new Request(QUOTE_HIST_CACHE_PREFIX + uk + ".json"));
     if (!hit) return;
     const j = await hit.json();
-    if (Array.isArray(j?.ids)) rememberQuoteIds(j.ids);
+    if (Array.isArray(j?.ids)) rememberQuoteIds(j.ids, uk);
     if (Array.isArray(j?.liveKeys)) {
-      for (const k of j.liveKeys) rememberLiveQuoteKey(k);
+      for (const k of j.liveKeys) rememberLiveQuoteKey(k, uk);
     }
   } catch (_) {}
 }
-async function saveRecentQuoteHistory() {
+async function saveRecentQuoteHistory(userKey = "global") {
   try {
     const cache = typeof caches !== "undefined" ? caches.default : null;
     if (!cache) return;
+    const uk = String(userKey || "global").replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 64) || "global";
+    const st = getUserQuoteState(uk);
     const payload = JSON.stringify({
-      ids: RECENT_QUOTE_IDS.slice(-260),
-      liveKeys: RECENT_LIVE_QUOTES.slice(-200),
+      ids: st.ids.slice(-400),
+      liveKeys: st.liveKeys.slice(-250),
       ts: Date.now(),
     });
     await cache.put(
-      new Request(QUOTE_HIST_CACHE_URL),
+      new Request(QUOTE_HIST_CACHE_PREFIX + uk + ".json"),
       new Response(payload, {
         headers: {
           "Content-Type": "application/json; charset=utf-8",
-          "Cache-Control": "public, max-age=1800",
+          "Cache-Control": "public, max-age=3600",
         },
       })
     );
@@ -3557,7 +3574,7 @@ function availableKeys(providerName, raw) {
 // Gọi Gemini generateContent cho CAPTION (text, có kèm ảnh nếu có). Smart cascade: gemini-2.5-flash-lite -> gemini-2.5-flash -> gemini-flash-lite-latest.
 async function geminiGenerateCaption(env, systemPrompt, userText, imgBytes, imgMime, key, maxTokens = 120, rawMode = false, temperature = 0.7) {
   if (!key) return { text: null, model: null, err: "no_gemini_key" };
-  const defaultModels = ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-flash-lite-latest"];
+  const defaultModels = ["gemini-flash-lite-latest", "gemini-flash-latest", "gemini-3.5-flash-lite"];
   const envModel = env && env.GEMINI_TEXT_MODEL ? String(env.GEMINI_TEXT_MODEL).trim() : "";
   const models = envModel ? [envModel, ...defaultModels.filter((m) => m !== envModel)] : defaultModels;
 
@@ -3866,18 +3883,19 @@ function normalizeSchema(node) {
   return out;
 }
 
-function buildQuoteBankCatalog(visionDesc = "") {
+function buildQuoteBankCatalog(visionDesc = "", userKey = "global") {
   const tokens = String(visionDesc || "")
     .toLowerCase()
     .split(/[^a-z0-9]+/)
     .filter((w) => w.length >= 3);
-  const halfRecent = RECENT_QUOTE_IDS.slice(Math.floor(RECENT_QUOTE_IDS.length / 2));
+  const recentIds = getUserQuoteState(userKey).ids;
+  const halfRecent = recentIds.slice(Math.floor(recentIds.length / 2));
   const lines = [];
   for (const [cat, list] of Object.entries(VERIFIED_QUOTE_BANK)) {
-    let fresh = list.filter((q) => !RECENT_QUOTE_IDS.includes(q.id));
-    if (fresh.length < 25) {
+    let fresh = list.filter((q) => !recentIds.includes(q.id));
+    if (fresh.length < 20) {
       const relaxed = list.filter((q) => !halfRecent.includes(q.id));
-      fresh = relaxed.length >= 20 ? relaxed : list;
+      fresh = relaxed.length >= 16 ? relaxed : list;
     }
     const pool = shuffleInPlace([...fresh]);
     const scored = pool.map((q) => {
@@ -3886,27 +3904,25 @@ function buildQuoteBankCatalog(visionDesc = "") {
       for (const t of tokens) {
         if (hay.includes(t)) hits++;
       }
-      return { q, score: hits * 1.1 + rand01() * 6.0 };
+      return { q, score: hits * 0.4 + rand01() * 12.0 };
     });
     scored.sort((a, b) => b.score - a.score);
-    const splitAt = Math.max(12, Math.floor(scored.length * 0.4));
-    const topBand = shuffleInPlace(scored.slice(0, splitAt)).slice(0, 12);
-    const restBand = shuffleInPlace(scored.slice(splitAt)).slice(0, 12);
-    const picked = shuffleInPlace([...topBand, ...restBand]).map((x) => `${x.q.id}(${x.q.tags})`);
+    const picked = shuffleInPlace(scored.slice(0, 20)).map((x) => `${x.q.id}(${x.q.tags})`);
     lines.push(`${cat}: ${picked.join("; ")}`);
   }
   return lines.join("\n");
 }
 
-function pickVerifiedQuotesFromMap(idMap, seedText = "", catsOverride = null, skipRemember = false) {
+function pickVerifiedQuotesFromMap(idMap, seedText = "", catsOverride = null, skipRemember = false, userKey = "global") {
   const cats =
     Array.isArray(catsOverride) && catsOverride.length > 0
       ? [...catsOverride]
       : ["pop_music", "greek_philosophy", "famous_modern_figures", "film_and_tv", "athlete"];
   const pairs = [];
   const usedAttrs = new Set();
-  const recentSet = new Set(RECENT_QUOTE_IDS);
-  const halfRecentSet = new Set(RECENT_QUOTE_IDS.slice(Math.floor(RECENT_QUOTE_IDS.length / 2)));
+  const recentIds = getUserQuoteState(userKey).ids;
+  const recentSet = new Set(recentIds);
+  const halfRecentSet = new Set(recentIds.slice(Math.floor(recentIds.length / 2)));
   let matchedCount = 0;
 
   for (const cat of cats) {
@@ -3941,7 +3957,7 @@ function pickVerifiedQuotesFromMap(idMap, seedText = "", catsOverride = null, sk
   shuffleInPlace(pairs);
   const selectedIds = pairs.map((p) => p.id);
   const quotes = pairs.map((p) => p.entry);
-  if (!skipRemember) rememberQuoteIds(selectedIds);
+  if (!skipRemember) rememberQuoteIds(selectedIds, userKey);
   return { data: { quotes }, matchedCount, selectedIds };
 }
 
@@ -3992,8 +4008,8 @@ function parseViWikiquoteWikitext(wt) {
 }
 
 async function fetchExternalRealQuotesBatch() {
-  const djSkip = Math.floor(Math.random() * 1410);
-  const topic = VI_WIKIQUOTE_TOPICS[Math.floor(Math.random() * VI_WIKIQUOTE_TOPICS.length)];
+  const djSkip = Math.floor(rand01() * 1410);
+  const topic = VI_WIKIQUOTE_TOPICS[Math.floor(rand01() * VI_WIKIQUOTE_TOPICS.length)];
 
   const djPromise = (async () => {
     const r = await fetch(`https://dummyjson.com/quotes?limit=40&skip=${djSkip}`, {
@@ -4084,11 +4100,12 @@ function shuffleInPlace(arr) {
   return arr;
 }
 
-async function getLiveRealQuoteCandidates(count = 16) {
-  let unused = LIVE_QUOTE_CACHE.items.filter((it) => !RECENT_LIVE_QUOTES.includes(it.key));
+async function getLiveRealQuoteCandidates(count = 16, userKey = "global") {
+  const recentLive = getUserQuoteState(userKey).liveKeys;
+  let unused = LIVE_QUOTE_CACHE.items.filter((it) => !recentLive.includes(it.key));
   if (unused.length < 18 || Date.now() - LIVE_QUOTE_CACHE.fetchedAt > 15 * 60 * 1000) {
     await fetchExternalRealQuotesBatch();
-    unused = LIVE_QUOTE_CACHE.items.filter((it) => !RECENT_LIVE_QUOTES.includes(it.key));
+    unused = LIVE_QUOTE_CACHE.items.filter((it) => !recentLive.includes(it.key));
   }
   const pool = unused.length > 0 ? unused : LIVE_QUOTE_CACHE.items;
   if (pool.length === 0) return [];
@@ -4110,9 +4127,9 @@ async function getLiveRealQuoteCandidates(count = 16) {
   return shuffleInPlace(selected);
 }
 
-async function fetchAndPickLiveRealQuotes(env, visionDesc) {
+async function fetchAndPickLiveRealQuotes(env, visionDesc, userKey = "global") {
   if (!visionDesc) return { quotes: [], via: null };
-  const candidates = await getLiveRealQuoteCandidates(16);
+  const candidates = await getLiveRealQuoteCandidates(16, userKey);
   if (candidates.length === 0) return { quotes: [], via: null };
 
   const numbered = candidates
@@ -4167,7 +4184,7 @@ async function fetchAndPickLiveRealQuotes(env, visionDesc) {
       }
       if (!finalQuote) continue;
       seenIdx.add(idx);
-      rememberLiveQuoteKey(cand.key);
+      rememberLiveQuoteKey(cand.key, userKey);
       out.push({ quote: finalQuote, attribution: cand.author, src: cand.src });
     }
     return out;
@@ -4204,13 +4221,13 @@ async function fetchAndPickLiveRealQuotes(env, visionDesc) {
   return { quotes: [], via: null };
 }
 
-function mergeHybridQuotes(pickedObj, liveObj, seedText = "") {
+function mergeHybridQuotes(pickedObj, liveObj, seedText = "", userKey = "global") {
   const baseQuotes = Array.isArray(pickedObj?.data?.quotes) ? pickedObj.data.quotes : [];
   const baseIds = Array.isArray(pickedObj?.selectedIds) ? pickedObj.selectedIds : [];
   const liveQuotes = Array.isArray(liveObj) ? liveObj : Array.isArray(liveObj?.quotes) ? liveObj.quotes : [];
   const liveVia = !Array.isArray(liveObj) && liveObj?.via ? liveObj.via : "";
   if (liveQuotes.length === 0 || baseQuotes.length < 5) {
-    rememberQuoteIds(baseIds);
+    rememberQuoteIds(baseIds, userKey);
     return { data: { quotes: shuffleInPlace([...baseQuotes]) }, liveCount: 0, liveVia: "" };
   }
   const slotIndices = shuffleInPlace([0, 1, 2, 3, 4]);
@@ -4227,7 +4244,7 @@ function mergeHybridQuotes(pickedObj, liveObj, seedText = "") {
     return true;
   });
   if (filteredLive.length === 0) {
-    rememberQuoteIds(baseIds);
+    rememberQuoteIds(baseIds, userKey);
     return { data: { quotes: shuffleInPlace([...baseQuotes]) }, liveCount: 0, liveVia: "" };
   }
   const replaceSlots = new Set(candidateSlots.slice(0, filteredLive.length));
@@ -4241,12 +4258,12 @@ function mergeHybridQuotes(pickedObj, liveObj, seedText = "") {
     }
   }
   const keptIds = baseIds.filter((_, idx) => !replaceSlots.has(idx));
-  rememberQuoteIds(keptIds);
+  rememberQuoteIds(keptIds, userKey);
   return { data: { quotes: shuffleInPlace(merged) }, liveCount: fIdx, liveVia };
 }
 
 // Sinh JSON ĐÚNG response_format schema mà Locket 2.74.0 yêu cầu (quote 5 câu hybrid: 3 bank thật + 2 danh ngôn thật kéo live).
-async function generateStructuredCaption(env, appPrompt, rawSchema, imgBytes, sourceUrl, origin, tempId, captionType) {
+async function generateStructuredCaption(env, appPrompt, rawSchema, imgBytes, sourceUrl, origin, tempId, captionType, userKey = "global") {
   const schema = rawSchema ? normalizeSchema(rawSchema) : null;
   const isQuote = /quote/i.test(appPrompt + " " + captionType) || !!(schema && schema.properties && schema.properties.quotes);
 
@@ -4266,17 +4283,18 @@ async function generateStructuredCaption(env, appPrompt, rawSchema, imgBytes, so
 
   // Nhánh QUOTE: Hybrid Mode = 3 câu từ kho 570+ câu thật + 2 câu danh ngôn thật kéo live từ DummyJSON/ZenQuotes/Wikiquote
   if (schema && schema.properties && schema.properties.quotes) {
-    await loadRecentQuoteHistory();
+    await loadRecentQuoteHistory(userKey);
     const enumCats = schema.properties.quotes.items?.properties?.category?.enum;
     const cats = Array.isArray(enumCats) && enumCats.length > 0 ? enumCats : Object.keys(VERIFIED_QUOTE_BANK);
-    const avoidNote = RECENT_QUOTE_IDS.length > 0 ? `\nNever pick any already-excluded ID.` : "";
+    const userRecentIds = getUserQuoteState(userKey).ids;
+    const avoidNote = userRecentIds.length > 0 ? `\nNever pick any already-excluded ID.` : "";
     const buildPickPrompt = (descForRank) =>
       "Look closely at this photo (subject, clothing, objects, food, setting, expression, mood). " +
       "Pick a FRESH, varied matching quote ID for EACH of the 5 categories from the catalog below. " +
       'Reply with ONLY a valid JSON object mapping each category name to one ID from that category, e.g. {"pop_music":"<id>","greek_philosophy":"<id>","famous_modern_figures":"<id>","film_and_tv":"<id>","athlete":"<id>"}. No extra text.' +
       avoidNote +
       "\n\n" +
-      buildQuoteBankCatalog(descForRank);
+      buildQuoteBankCatalog(descForRank, userKey);
     const pickPromptDirect = buildPickPrompt("");
     const userContentPick = prepBytes
       ? [
@@ -4315,7 +4333,7 @@ async function generateStructuredCaption(env, appPrompt, rawSchema, imgBytes, so
           const j = await r.json();
           const parsedMap = tryParse(j?.choices?.[0]?.message?.content);
           if (parsedMap && typeof parsedMap === "object") {
-            const picked = pickVerifiedQuotesFromMap(parsedMap, tempId, cats, true);
+            const picked = pickVerifiedQuotesFromMap(parsedMap, tempId, cats, true, userKey);
             if (picked.matchedCount >= 2) {
               return { picked, source: (vision.source ? vision.source + "+" : "") + "groq:" + model + "_bank" };
             }
@@ -4338,7 +4356,7 @@ async function generateStructuredCaption(env, appPrompt, rawSchema, imgBytes, so
         );
         const parsedMap = tryParse(g.text);
         if (parsedMap && typeof parsedMap === "object") {
-          const picked = pickVerifiedQuotesFromMap(parsedMap, tempId, cats, true);
+          const picked = pickVerifiedQuotesFromMap(parsedMap, tempId, cats, true, userKey);
           if (picked.matchedCount >= 2) {
             return { picked, source: (vision.source ? vision.source + "+" : "") + "gemini:" + (g.model || "gemini") + "_bank" };
           }
@@ -4350,7 +4368,7 @@ async function generateStructuredCaption(env, appPrompt, rawSchema, imgBytes, so
         const res = await runVisionChatPooled(env, [{ role: "user", content: userContentPick }], 200, 0.85);
         const parsedMap = tryParse(res.text);
         if (parsedMap && typeof parsedMap === "object") {
-          const picked = pickVerifiedQuotesFromMap(parsedMap, tempId, cats, true);
+          const picked = pickVerifiedQuotesFromMap(parsedMap, tempId, cats, true, userKey);
           if (picked.matchedCount >= 2) {
             return { picked, source: res.source || "cf_vision_bank" };
           }
@@ -4371,7 +4389,7 @@ async function generateStructuredCaption(env, appPrompt, rawSchema, imgBytes, so
           const j = await r.json();
           const parsedMap = tryParse(j?.choices?.[0]?.message?.content);
           if (parsedMap && typeof parsedMap === "object") {
-            const picked = pickVerifiedQuotesFromMap(parsedMap, tempId, cats, true);
+            const picked = pickVerifiedQuotesFromMap(parsedMap, tempId, cats, true, userKey);
             if (picked.matchedCount >= 2) {
               return { picked, source: "nvidia:" + nvModel + "_bank" };
             }
@@ -4380,18 +4398,18 @@ async function generateStructuredCaption(env, appPrompt, rawSchema, imgBytes, so
       }
 
       // (e) Varied real fallback từ VERIFIED_QUOTE_BANK
-      const fbPicked = pickVerifiedQuotesFromMap({}, tempId + String(Date.now()), cats, true);
+      const fbPicked = pickVerifiedQuotesFromMap({}, tempId + String(Date.now()), cats, true, userKey);
       return { picked: fbPicked, source: "verified_bank_fallback" };
     };
 
     // 2) Chạy song song: [chọn bank IDs || kéo & dịch 2 câu danh ngôn thật live]
     const [bankRes, liveRes] = await Promise.all([
       pickBankIds(),
-      fetchAndPickLiveRealQuotes(env, vision.desc || ""),
+      fetchAndPickLiveRealQuotes(env, vision.desc || "", userKey),
     ]);
 
-    const merged = mergeHybridQuotes(bankRes.picked, liveRes, tempId);
-    await saveRecentQuoteHistory();
+    const merged = mergeHybridQuotes(bankRes.picked, liveRes, tempId, userKey);
+    await saveRecentQuoteHistory(userKey);
     const liveSuffix = merged.liveCount > 0 ? `+live_real_${merged.liveCount}${merged.liveVia ? "_" + merged.liveVia : ""}` : "";
     return {
       data: merged.data,
@@ -4606,7 +4624,7 @@ async function generateCaptionWithVision(env, captionType, imgBytes, sourceUrl, 
     const lines = txt.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
     let pick = isQuote
       ? lines[0] || ""
-      : lines.find((l) => /^(?:["'*-\s]*)(?:tin nóng|khẩn cấp|trực tiếp|nóng 24h|chấn động|báo động)/i.test(l)) || lines[lines.length - 1] || "";
+      : lines.find((l) => /^(?:["'*-\s]*)(?:tin nóng|khẩn cấp|trực tiếp|nóng 24h|bắt quả tang|hiện trường|cảnh báo|chấn động|báo động)/i.test(l)) || lines[lines.length - 1] || "";
     pick = pick
       .replace(/^\s*(?:[-*]|\*\*|tiêu đề\s*:|headline\s*:|lnn(?:\s*live)?\s*:)\s*/i, "")
       .replace(/^["'“”*]+|["'“”*]+$/g, "")
@@ -4614,8 +4632,8 @@ async function generateCaptionWithVision(env, captionType, imgBytes, sourceUrl, 
       .trim();
     if (!pick || isCaptionRefusal(pick) || /[\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af]/.test(pick)) return "";
     if (!isQuote) {
-      pick = pick.replace(/^(TIN NÓNG|KHẨN CẤP|TRỰC TIẾP|NÓNG 24H)\s*:\s*(TIN NÓNG|KHẨN CẤP|TRỰC TIẾP|NÓNG 24H)\s*:\s*/i, "$1: ");
-      if (!/^(?:TIN NÓNG|KHẨN CẤP|TRỰC TIẾP|NÓNG 24H|CHẤN ĐỘNG|BÁO ĐỘNG)\s*:/i.test(pick)) {
+      pick = pick.replace(/^(TIN NÓNG|KHẨN CẤP|TRỰC TIẾP|NÓNG 24H|BẮT QUẢ TANG|HIỆN TRƯỜNG|CẢNH BÁO)\s*:\s*(TIN NÓNG|KHẨN CẤP|TRỰC TIẾP|NÓNG 24H|BẮT QUẢ TANG|HIỆN TRƯỜNG|CẢNH BÁO)\s*:\s*/i, "$1: ");
+      if (!/^(?:TIN NÓNG|KHẨN CẤP|TRỰC TIẾP|NÓNG 24H|BẮT QUẢ TANG|HIỆN TRƯỜNG|CẢNH BÁO|CHẤN ĐỘNG|BÁO ĐỘNG)\s*:/i.test(pick)) {
         pick = "TIN NÓNG: " + pick;
       }
       pick = pick.toLocaleUpperCase("vi-VN");
@@ -4625,12 +4643,25 @@ async function generateCaptionWithVision(env, captionType, imgBytes, sourceUrl, 
     return pick.slice(0, 110);
   };
 
+  const lnnAngles = [
+    "Kiểu phóng viên thời sự VTV nói chuyện hài hước, nghiêm túc mà buồn cười.",
+    "Kiểu camera an ninh bắt quả tang khoảnh khắc đời thường siêu lầy.",
+    "Kiểu bản tin cảnh báo cấp độ vui (buồn ngủ, đói bụng, deadline, cạn pin xã hội, nghiện trà sữa).",
+    "Kiểu tường thuật trực tiếp hiện trường đang chill / đang flex nhẹ rất duyên.",
+    "Kiểu bản tin hóng biến mạng xã hội Gen Z Việt Nam, bắt tai và tự nhiên."
+  ];
+  const pickedAngle = lnnAngles[Math.floor(rand01() * lnnAngles.length)];
   const systemPrompt = isQuote
     ? "Bạn là người viết caption tiếng Việt tinh tế, tự nhiên, 100% đúng chính tả và dấu thanh tiếng Việt. Hãy nhìn chi tiết thật trong ảnh và viết ĐÚNG 1 câu ngắn gọn (6-13 từ), có cảm xúc, thuần Việt. Không ngoặc kép, không giải thích, không bịa chi tiết ngoài ảnh."
-    : "Bạn là biên tập viên bản tin LNN LIVE tiếng Việt của Locket. Hãy quan sát thật kỹ người, biểu cảm, trang phục, đồ vật, món ăn hoặc khung cảnh CÓ THẬT trong bức ảnh rồi sáng tạo ĐÚNG 1 tiêu đề phóng sự/tin nóng dí dỏm, tự nhiên như người Việt nói chuyện.\nQuy tắc BẮT BUỘC:\n1. Phải nhắc tới chi tiết cụ thể thật thấy trong ảnh (nhân vật đang làm gì, đeo gì, cầm gì, ăn gì hoặc không gian xung quanh) — TUYỆT ĐỐI KHÔNG viết câu chung chung vô thưởng vô phạt.\n2. Tiếng Việt chuẩn, viết chữ thường có hoa đầu câu bình thường, 100% đúng chính tả và dấu thanh, tuyệt đối không dịch cứng từ tiếng Anh hay ghép từ vô nghĩa.\n3. Ngắn gọn 6 đến 12 từ, mở đầu bằng đúng 1 nhãn: 'Tin nóng: ', 'Khẩn cấp: ', hoặc 'Trực tiếp: '.\n4. Chỉ trả về đúng 1 dòng duy nhất, không ngoặc kép, không emoji, không giải thích.";
+    : "Bạn là biên tập viên bản tin LNN LIVE hài hước kiểu Gen Z Việt Nam trên Locket. Hãy soi kỹ chi tiết CÓ THẬT trong ảnh (biểu cảm, dáng ngồi, món ăn/đồ uống, màn hình, quần áo, khung cảnh) để viết ĐÚNG 1 dòng tít bản tin vừa sát ảnh vừa mặn mà, bắt tai.\n" +
+      "Quy tắc BẮT BUỘC:\n" +
+      "1. Mở đầu bằng đúng 1 nhãn: 'Tin nóng: ', 'Bắt quả tang: ', 'Khẩn cấp: ', 'Trực tiếp: ', 'Hiện trường: ', 'Nóng 24h: ', hoặc 'Cảnh báo: '.\n" +
+      "2. Nói trúng chi tiết thật trong ảnh nhưng biến tấu dí dỏm (ví dụ phóng đại vui nhộn, bắt thóp biểu cảm, chuyện đi học/đi làm/deadline/đồ ăn). TUYỆT ĐỐI TRÁNH các câu sáo rỗng như 'phát hiện cô gái...', 'thiếu nữ...', 'chàng trai...', 'nhân vật chính...', 'cư dân mạng'.\n" +
+      "3. Tiếng Việt 100% chuẩn chính tả và dấu thanh, viết chữ thường có hoa đầu câu, tự nhiên như người Việt nhắn tin/làm meme. Độ dài 7 đến 14 từ.\n" +
+      "4. Chỉ trả về đúng 1 dòng duy nhất, không ngoặc kép, không emoji, không giải thích.";
   const baseUserPrompt = isQuote
     ? "Viết 1 câu caption tiếng Việt ngắn gọn, tự nhiên, đúng chính tả dựa đúng vào chi tiết ảnh này."
-    : "Hãy đặt 1 tiêu đề bản tin LNN LIVE mới mẻ, duyên dáng, sát chi tiết thật trong ảnh và 100% đúng chính tả tiếng Việt.";
+    : `Đặt 1 tiêu đề LNN LIVE thật duyên, mặn mà, sát chi tiết ảnh và chuẩn chính tả. Góc viết lần này: ${pickedAngle}`;
   const userTextPrompt = appPrompt
     ? `${baseUserPrompt}\nGợi ý ngữ cảnh: ${String(appPrompt).slice(0, 160)}`
     : baseUserPrompt;
@@ -6169,7 +6200,8 @@ function renderDynamicVinylGif(hex0, hex1, rawMode) {
     let usedSource;
     let usedErr;
     if (hasSchema) {
-      const structured = await generateStructuredCaption(env, appPrompt, rfSchema, imgBytes, sourceUrl, url.origin, tempId, captionType);
+      const capUserKey = getPhotoboothUserKey(request, authHeader);
+      const structured = await generateStructuredCaption(env, appPrompt, rfSchema, imgBytes, sourceUrl, url.origin, tempId, captionType, capUserKey);
       sd = structured.data;
       outStr = JSON.stringify(sd);
       usedSource = structured.source;
